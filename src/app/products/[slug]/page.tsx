@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Building2, CheckCircle2, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { getCategories, getProductBySlug, listProducts } from "@/lib/server-db";
-import { initials, priceLabel } from "@/lib/format";
+import { priceLabel } from "@/lib/format";
+import { specChips } from "@/lib/specs";
 import { AddToEnquiry } from "@/components/add-to-enquiry";
 import { ProductCard } from "@/components/product-card";
+import { ProductArt } from "@/components/product-art";
 
 export const revalidate = 120;
 
@@ -16,8 +18,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
+  const rawTitle = (product.seoTitle || `${product.name} — ${priceLabel(product)}`).trim();
+  const title = /sorex/i.test(rawTitle) ? rawTitle : `${rawTitle} | SOREX`;
   return {
-    title: product.seoTitle || `${product.name} — ${priceLabel(product)}`,
+    // Absolute bypasses the layout's "%s | SOREX" template — seeded SEO titles
+    // already carry the brand and doubling it reads badly in results.
+    title: { absolute: title },
     description:
       product.seoDescription ||
       `${product.name} from ${product.companyName}. ${product.description.slice(0, 140)}`,
@@ -84,20 +90,41 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-panel border border-line bg-white">
             {image ? (
               <Image src={image} alt={product.name} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" priority />
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-navy-100 via-white to-slate-100">
-                <span className="text-5xl font-black tracking-tight text-navy/20">{initials(product.name)}</span>
-                <span className="text-xs font-semibold uppercase tracking-[0.4em] text-navy/30">SOREX</span>
-              </div>
+              <ProductArt product={product} />
             )}
           </div>
 
-          <div className="mt-5 rounded-2xl border border-line bg-white p-5">
+          <div className="mt-5 rounded-panel border border-line bg-white p-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Product details</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-7 text-navy/80">{product.description}</p>
+
+            {product.specs && product.specs.length > 0 ? (
+              <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-3">
+                {product.specs.map((spec) => (
+                  <div key={`${spec.label}-${spec.value}`} className="bg-white p-3">
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{spec.label}</dt>
+                    <dd className="mt-1 font-semibold text-navy tabular-nums">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              specChips(product, 4).length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {specChips(product, 4).map((chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-sm border border-navy/10 bg-surface px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-navy/70 tabular-nums"
+                    >
+                      {chip}
+                    </span>
+                  ))}
+                </div>
+              )
+            )}
 
             <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-lg bg-surface p-3">
@@ -110,11 +137,11 @@ export default async function ProductPage({ params }: { params: Params }) {
               </div>
               <div className="rounded-lg bg-surface p-3">
                 <dt className="text-xs text-muted">Min. order</dt>
-                <dd className="mt-0.5 font-semibold text-navy">{product.minOrderQty || 1} {product.unit || "piece"}</dd>
+                <dd className="mt-0.5 font-semibold text-navy tabular-nums">{product.minOrderQty || 1} {product.unit || "piece"}</dd>
               </div>
               <div className="rounded-lg bg-surface p-3">
                 <dt className="text-xs text-muted">Price</dt>
-                <dd className="mt-0.5 font-semibold text-accent">{priceLabel(product)}</dd>
+                <dd className="mt-0.5 font-semibold text-accent tabular-nums">{priceLabel(product)}</dd>
               </div>
             </dl>
 
@@ -131,14 +158,14 @@ export default async function ProductPage({ params }: { params: Params }) {
         </div>
 
         <div>
-          <div className="rounded-2xl border border-line bg-white p-6 card-shadow lg:sticky lg:top-24">
+          <div className="rounded-panel border border-line bg-white p-6 card-shadow lg:sticky lg:top-24">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">{product.categoryName}</p>
             <h1 className="mt-1 text-2xl font-extrabold leading-snug tracking-tight text-navy">{product.name}</h1>
             <p className="mt-2 text-sm text-muted">{product.companyName}</p>
 
             <div className="mt-5 rounded-xl bg-surface p-4">
               <p className="text-xs text-muted">Indicative price</p>
-              <p className="mt-1 text-2xl font-black text-accent">{priceLabel(product)}</p>
+              <p className="mt-1 text-2xl font-black text-accent tabular-nums">{priceLabel(product)}</p>
               <p className="mt-1 text-xs text-muted">per {product.unit || "piece"} · final quote from supplier</p>
             </div>
 

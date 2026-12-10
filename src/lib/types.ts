@@ -19,6 +19,8 @@ export type Category = {
   status?: string;
 };
 
+export type ProductSpec = { label: string; value: string };
+
 export type Product = {
   id: string;
   slug: string;
@@ -35,6 +37,7 @@ export type Product = {
   unit: string;
   minOrderQty?: number;
   images: string[];
+  specs?: ProductSpec[];
   status: "draft" | "published" | "archived";
   seoTitle?: string;
   seoDescription?: string;

@@ -149,7 +149,7 @@ export default function EnquiryPage() {
   if (result) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-20">
-        <div className="rounded-2xl border border-emerald-200 bg-white p-8 text-center card-shadow">
+        <div className="rounded-panel border border-emerald-200 bg-white p-8 text-center card-shadow">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
             <CheckCircle2 className="h-8 w-8 text-emerald-600" />
           </div>
@@ -186,7 +186,7 @@ export default function EnquiryPage() {
       </p>
 
       {items.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-line bg-white p-16 text-center">
+        <div className="mt-8 rounded-panel border border-dashed border-line bg-white p-16 text-center">
           <ClipboardList className="mx-auto h-10 w-10 text-navy/30" />
           <h2 className="mt-4 text-lg font-bold text-navy">Your enquiry list is empty</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted">
@@ -200,7 +200,7 @@ export default function EnquiryPage() {
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <section>
-            <div className="overflow-hidden rounded-2xl border border-line bg-white">
+            <div className="overflow-hidden rounded-panel border border-line bg-white">
               {items.map((it) => {
                 const p = live[it.productId];
                 const unavailable = !loading && !p;
@@ -238,7 +238,7 @@ export default function EnquiryPage() {
                       ) : (
                         <>
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                            <p className="text-sm font-bold text-accent">{p ? priceLabel(p) : "…"}</p>
+                            <p className="text-sm font-bold text-accent tabular-nums">{p ? priceLabel(p) : "…"}</p>
                             <div className="flex items-center rounded-lg border border-line">
                               <button
                                 type="button"
@@ -290,7 +290,7 @@ export default function EnquiryPage() {
           </section>
 
           <aside>
-            <form onSubmit={submit} className="rounded-2xl border border-line bg-white p-5 card-shadow lg:sticky lg:top-24">
+            <form onSubmit={submit} className="rounded-panel border border-line bg-white p-5 card-shadow lg:sticky lg:top-24">
               <h2 className="text-lg font-bold text-navy">Send enquiry</h2>
               <p className="mt-1 text-xs text-muted">
                 {liveItems.length} {liveItems.length === 1 ? "product" : "products"} · {suppliers}{" "}

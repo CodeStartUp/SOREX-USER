@@ -67,9 +67,11 @@ const equal = (field: string, value: string) => ({
 });
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  // The status filter must be part of the query itself: security rules evaluate
+  // list results row by row, so an unfiltered slug lookup is rejected outright.
   const docs = await runQuery({
     from: [{ collectionId: "products" }],
-    where: equal("slug", slug),
+    where: { compositeFilter: { op: "AND", filters: [equal("status", "published"), equal("slug", slug)] } },
     limit: 1,
   });
   const doc = docs[0];
@@ -81,7 +83,19 @@ export async function getProductById(id: string): Promise<Product | null> {
   const docs = await runQuery({
     from: [{ collectionId: "products" }],
     where: {
-      fieldFilter: { field: { fieldPath: "__name__" }, op: "EQUAL", value: { referenceValue: `${base}/products/${id}` } },
+      compositeFilter: {
+        op: "AND",
+        filters: [
+          equal("status", "published"),
+          {
+            fieldFilter: {
+              field: { fieldPath: "__name__" },
+              op: "EQUAL",
+              value: { referenceValue: `${base}/products/${id}` },
+            },
+          },
+        ],
+      },
     },
     limit: 1,
   });

@@ -69,7 +69,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
         <aside className="lg:w-56 lg:shrink-0">
-          <div className="rounded-xl border border-line bg-white p-3">
+          <div className="rounded-panel border border-line bg-white p-3">
             <p className="flex items-center gap-2 px-1 pb-2 text-xs font-bold uppercase tracking-wider text-muted">
               <SlidersHorizontal className="h-3.5 w-3.5" /> Categories
             </p>
@@ -99,7 +99,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
         <div className="min-w-0 flex-1">
           {products.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-line bg-white p-12 text-center">
+            <div className="rounded-panel border border-dashed border-line bg-white p-12 text-center">
               <p className="text-sm font-semibold text-navy">No products found</p>
               <p className="mt-1 text-sm text-muted">Try a different search term or category.</p>
               <Link href="/products" className="mt-4 inline-block rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white">
