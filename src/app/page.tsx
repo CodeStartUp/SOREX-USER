@@ -319,7 +319,7 @@ export default async function HomePage() {
       </section>
 
       {/* ---------- enquiry CTA ---------- */}
-      <section className="mx-auto mt-16 max-w-[1240px] px-4 sm:relative sm:z-10 sm:-mb-[90px] lg:mt-20">
+      <section className="mx-auto mt-16 max-w-[1240px] px-4 pb-16 lg:mt-20 lg:pb-20">
         <div className="rounded-tile bg-ink px-6 py-10 text-white sm:px-10 lg:flex lg:min-h-[180px] lg:items-center lg:justify-between lg:gap-10 lg:px-16 lg:py-9">
           <h2 className="max-w-[551px] font-display text-[28px] uppercase leading-[1.12] sm:text-[34px] lg:text-[40px] lg:leading-[45px]">
             Ready to shortlist? One enquiry. Every supplier.
