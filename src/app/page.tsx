@@ -259,6 +259,16 @@ export default async function HomePage() {
               })}
             </div>
           )}
+
+          <div className="mt-6 flex justify-center lg:mt-8">
+            <Link
+              href="/categories"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-control border border-line-strong bg-white px-6 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white"
+            >
+              View all categories
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
+            </Link>
+          </div>
         </div>
       </section>
 

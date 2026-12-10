@@ -71,7 +71,7 @@ export function SiteFooter({
                 </Link>
               </li>
               <li>
-                <Link className="transition hover:text-ink" href="/#categories">
+                <Link className="transition hover:text-ink" href="/categories">
                   Browse categories
                 </Link>
               </li>

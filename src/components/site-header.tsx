@@ -226,6 +226,15 @@ export function SiteHeader({
             </ul>
 
             <Link
+              href="/categories"
+              aria-label="All categories"
+              className="ml-1 flex shrink-0 items-center gap-1 rounded-control px-2.5 py-2 text-[13px] font-semibold text-ink transition hover:bg-panel"
+            >
+              <span className="sm:hidden">All</span>
+              <span className="hidden sm:inline">All categories</span>
+            </Link>
+
+            <Link
               href="/products"
               className="ml-1 hidden shrink-0 items-center gap-1 rounded-control px-2.5 py-2 text-[13px] font-semibold text-accent transition hover:bg-accent/5 sm:flex"
             >

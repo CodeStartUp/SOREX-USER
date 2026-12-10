@@ -48,13 +48,21 @@ type QueryDoc = { document?: { name: string; fields?: Record<string, FsValue> } 
 
 async function runQuery(structuredQuery: unknown): Promise<Record<string, unknown>[]> {
   const url = `${base}:runQuery${apiKey ? `?key=${apiKey}` : ""}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ structuredQuery }),
-    // Only reached on a cache miss; never hold a stale entry inside the fetch.
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ structuredQuery }),
+      // Only reached on a cache miss; never hold a stale entry inside the fetch.
+      cache: "no-store",
+    });
+  } catch (error) {
+    // A dead network or DNS blip must not take the whole build down; an empty
+    // result renders the empty states and the next revalidate fills it in.
+    console.error("Firestore REST unreachable", (error as Error)?.message);
+    return [];
+  }
   if (!res.ok) {
     console.error("Firestore REST error", res.status, await res.text());
     return [];
