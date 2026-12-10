@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const columns = [
   {
@@ -34,8 +35,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1240px] px-4 pb-0 pt-12 sm:pt-[150px]">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-8">
           <div>
-            <Link href="/" className="font-display text-[34px] leading-none tracking-[-0.02em]">
-              SOREX
+            <Link href="/" className="flex items-center gap-3" aria-label="SOREX home">
+              <Image src="/sorex-logo.png" alt="" width={112} height={90} className="h-10 w-auto" />
+              <span className="font-display text-[34px] leading-none tracking-[-0.02em]">SOREX</span>
             </Link>
             <p className="mt-6 max-w-[248px] text-sm leading-[22px] text-muted">
               Industrial products from verified Indian manufacturers. Shortlist what you need and send

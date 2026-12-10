@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Search, ShoppingBag, X } from "lucide-react";
 import { MAX_ITEMS, useEnquiry } from "./enquiry-provider";
@@ -44,8 +45,11 @@ export function SiteHeader() {
       )}
 
       <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-4 pb-3 pt-4 sm:gap-6 sm:pb-4">
-        <Link href="/" className="shrink-0 font-display text-[26px] leading-none tracking-[-0.02em] text-ink sm:text-[32px]" aria-label="SOREX home">
-          SOREX
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="SOREX home">
+          <Image src="/sorex-logo.png" alt="" width={112} height={90} priority className="h-8 w-auto sm:h-9" />
+          <span className="font-display text-[26px] leading-none tracking-[-0.02em] text-ink sm:text-[32px]">
+            SOREX
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
