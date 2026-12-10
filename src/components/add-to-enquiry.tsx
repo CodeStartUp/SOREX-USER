@@ -26,9 +26,8 @@ export function AddToEnquiry({
   }
 
   const base =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition disabled:cursor-not-allowed";
-  const sizes =
-    size === "lg" ? "h-12 px-6 text-base" : "h-9 px-3 text-sm";
+    "shrink-0 inline-flex items-center justify-center gap-1.5 rounded-control font-medium transition disabled:cursor-not-allowed";
+  const sizes = size === "lg" ? "h-12 px-6 text-base" : "h-9 px-4 text-sm";
 
   return (
     <button
@@ -38,9 +37,9 @@ export function AddToEnquiry({
       aria-label={full ? "Enquiry list is full" : "Add to enquiry list"}
       className={`${base} ${sizes} ${
         full
-          ? "bg-slate-100 text-slate-400"
+          ? "bg-panel text-faint"
           : added || inList
-            ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+            ? "bg-ink text-white"
             : "bg-accent text-white hover:bg-accent-dark"
       }`}
     >

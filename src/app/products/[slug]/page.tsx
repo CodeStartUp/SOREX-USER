@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-panel border border-line bg-white">
+          <div className="relative aspect-square overflow-hidden rounded-tile border border-line bg-tile sm:aspect-[4/3]">
             {image ? (
               <Image src={image} alt={product.name} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" priority />
             ) : (
@@ -159,13 +159,13 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div>
           <div className="rounded-panel border border-line bg-white p-6 card-shadow lg:sticky lg:top-24">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">{product.categoryName}</p>
-            <h1 className="mt-1 text-2xl font-extrabold leading-snug tracking-tight text-navy">{product.name}</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-faint">{product.categoryName}</p>
+            <h1 className="mt-2 font-display text-[28px] uppercase leading-[1.08] tracking-[-0.01em] text-ink sm:text-[34px] lg:text-[40px]">{product.name}</h1>
             <p className="mt-2 text-sm text-muted">{product.companyName}</p>
 
-            <div className="mt-5 rounded-xl bg-surface p-4">
+            <div className="mt-5 rounded-tile bg-panel p-5">
               <p className="text-xs text-muted">Indicative price</p>
-              <p className="mt-1 text-2xl font-black text-accent tabular-nums">{priceLabel(product)}</p>
+              <p className="mt-1 text-[28px] font-bold leading-[34px] text-accent tabular-nums">{priceLabel(product)}</p>
               <p className="mt-1 text-xs text-muted">per {product.unit || "piece"} · final quote from supplier</p>
             </div>
 
@@ -173,7 +173,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <AddToEnquiry productId={product.id} slug={product.slug} size="lg" />
               <Link
                 href="/enquiry"
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-line text-sm font-semibold text-navy transition hover:border-navy/30 hover:bg-surface"
+                className="inline-flex h-11 items-center justify-center rounded-control border border-line-strong text-sm font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-white"
               >
                 View enquiry list
               </Link>
@@ -204,9 +204,9 @@ export default async function ProductPage({ params }: { params: Params }) {
       </div>
 
       {relatedOnly.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-xl font-bold tracking-tight text-navy">More in {product.categoryName}</h2>
-          <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <section className="mt-14">
+          <h2 className="section-title">More in {product.categoryName}</h2>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-5">
             {relatedOnly.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

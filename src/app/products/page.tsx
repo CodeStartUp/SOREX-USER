@@ -57,14 +57,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-navy">
+          <h1 className="font-display text-[32px] uppercase leading-[1.05] tracking-[-0.01em] text-ink sm:text-[40px]">
             {activeCategory ? activeCategory.name : "All products"}
           </h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-2 text-base text-muted">
             {q ? `Results for “${q}”` : "Compare price ranges and send one enquiry to multiple suppliers."}
           </p>
         </div>
-        <p className="text-xs text-muted">Page {page}</p>
+        <p className="text-xs text-faint tabular-nums">Page {page}</p>
       </div>
 
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
@@ -76,7 +76,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <div className="flex flex-wrap gap-1.5 lg:flex-col">
               <Link
                 href={buildHref({ category: undefined, page: "1" })}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`rounded-control px-3 py-2 text-sm font-medium transition ${
                   !activeCategory ? "bg-navy text-white" : "text-navy hover:bg-surface"
                 }`}
               >
@@ -86,7 +86,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                 <Link
                   key={c.id}
                   href={buildHref({ category: c.slug, page: "1" })}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  className={`rounded-control px-3 py-2 text-sm font-medium transition ${
                     activeCategory?.id === c.id ? "bg-navy text-white" : "text-navy hover:bg-surface"
                   }`}
                 >
@@ -102,12 +102,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <div className="rounded-panel border border-dashed border-line bg-white p-12 text-center">
               <p className="text-sm font-semibold text-navy">No products found</p>
               <p className="mt-1 text-sm text-muted">Try a different search term or category.</p>
-              <Link href="/products" className="mt-4 inline-block rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white">
+              <Link href="/products" className="mt-4 inline-block rounded-control bg-navy px-4 py-2 text-sm font-semibold text-white">
                 Clear filters
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 lg:gap-5">
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -116,14 +116,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
           <div className="mt-8 flex items-center justify-between">
             {page > 1 ? (
-              <Link href={buildHref({ page: String(page - 1) })} className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/30">
+              <Link href={buildHref({ page: String(page - 1) })} className="rounded-control border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/30">
                 ← Previous
               </Link>
             ) : (
               <span />
             )}
             {products.length === PAGE_SIZE && (
-              <Link href={buildHref({ page: String(page + 1) })} className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/30">
+              <Link href={buildHref({ page: String(page + 1) })} className="rounded-control border border-line bg-white px-4 py-2 text-sm font-semibold text-navy hover:border-navy/30">
                 Next →
               </Link>
             )}

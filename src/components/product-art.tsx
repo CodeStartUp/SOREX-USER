@@ -11,10 +11,10 @@ export function ProductArt({ product, dense = false }: { product: Product; dense
   const chips = specChips(product, dense ? 2 : 3);
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#eef1f7] p-3">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-tile p-3">
       <div className="blueprint-grid pointer-events-none absolute inset-0" aria-hidden />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-transparent to-navy/[0.07]"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/55 via-transparent to-ink/[0.05]"
         aria-hidden
       />
 

@@ -153,22 +153,22 @@ export default function EnquiryPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
             <CheckCircle2 className="h-8 w-8 text-emerald-600" />
           </div>
-          <h1 className="mt-5 text-2xl font-extrabold text-navy">Enquiry sent</h1>
+          <h1 className="mt-5 font-display text-[28px] uppercase leading-[1.1] text-ink">Enquiry sent</h1>
           <p className="mt-2 text-sm text-muted">
             Your request was shared with {result.suppliers} {result.suppliers === 1 ? "supplier" : "suppliers"}.
             They will contact you on the phone number you provided.
           </p>
-          <div className="mx-auto mt-5 w-fit rounded-lg bg-surface px-6 py-3 ring-1 ring-line">
+          <div className="mx-auto mt-5 w-fit rounded-tile bg-panel px-6 py-3">
             <p className="text-[11px] uppercase tracking-wider text-muted">Reference</p>
             <p className="text-lg font-black tracking-wide text-navy">{result.reference}</p>
           </div>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-            <Link href="/products" className="rounded-lg bg-navy px-5 py-2.5 text-sm font-semibold text-white">
+            <Link href="/products" className="rounded-control bg-ink px-6 py-2.5 text-sm font-medium text-white transition hover:bg-accent">
               Continue browsing
             </Link>
             <button
               onClick={() => setResult(null)}
-              className="rounded-lg border border-line px-5 py-2.5 text-sm font-semibold text-navy hover:bg-surface"
+              className="rounded-control border border-line-strong px-6 py-2.5 text-sm font-medium text-ink transition hover:bg-panel"
             >
               Send another enquiry
             </button>
@@ -180,7 +180,7 @@ export default function EnquiryPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold tracking-tight text-navy">Your enquiry list</h1>
+      <h1 className="font-display text-[32px] uppercase leading-[1.05] tracking-[-0.01em] text-ink sm:text-[40px]">Your enquiry list</h1>
       <p className="mt-1 text-sm text-muted">
         Review your products, set quantities, then send one enquiry. Suppliers contact you directly.
       </p>
@@ -193,7 +193,7 @@ export default function EnquiryPage() {
             Browse products and press <strong>Add</strong> to shortlist them. You can send one enquiry for
             multiple products and suppliers.
           </p>
-          <Link href="/products" className="mt-6 inline-block rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-white hover:bg-accent-dark">
+          <Link href="/products" className="mt-6 inline-block rounded-control bg-accent px-6 py-2.5 text-sm font-medium text-white hover:bg-accent-dark">
             Browse products
           </Link>
         </div>
@@ -206,7 +206,7 @@ export default function EnquiryPage() {
                 const unavailable = !loading && !p;
                 return (
                   <div key={it.productId} className={`flex gap-4 border-b border-line p-4 last:border-0 ${unavailable ? "opacity-60" : ""}`}>
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-surface">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-tile bg-tile">
                       {p?.images?.[0] ? (
                         <Image src={p.images[0]} alt={p.name} fill sizes="80px" className="object-cover" />
                       ) : (
@@ -239,7 +239,7 @@ export default function EnquiryPage() {
                         <>
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                             <p className="text-sm font-bold text-accent tabular-nums">{p ? priceLabel(p) : "…"}</p>
-                            <div className="flex items-center rounded-lg border border-line">
+                            <div className="flex items-center rounded-control border border-line">
                               <button
                                 type="button"
                                 onClick={() => setQty(it.productId, it.qty - 1)}
@@ -298,7 +298,7 @@ export default function EnquiryPage() {
               </p>
 
               {missingCount > 0 && (
-                <p className="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800">
+                <p className="mt-3 flex items-center gap-2 rounded-tile bg-amber-50 p-2.5 text-xs text-amber-800">
                   <AlertTriangle className="h-4 w-4 shrink-0" /> {missingCount} item(s) unavailable and will not be sent.
                 </p>
               )}
@@ -330,12 +330,12 @@ export default function EnquiryPage() {
                 </Field>
               </div>
 
-              {error && <p className="mt-3 rounded-lg bg-red-50 p-2.5 text-xs font-medium text-accent">{error}</p>}
+              {error && <p className="mt-3 rounded-tile bg-red-50 p-2.5 text-xs font-medium text-accent">{error}</p>}
 
               <button
                 type="submit"
                 disabled={submitting || liveItems.length === 0}
-                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-accent text-sm font-bold text-white transition hover:bg-accent-dark disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-accent text-sm font-medium text-white transition hover:bg-accent-dark disabled:cursor-not-allowed disabled:bg-panel disabled:text-faint"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Store className="h-4 w-4" />}
                 {submitting ? "Sending…" : `Send enquiry to ${suppliers || 0} supplier(s)`}
@@ -352,7 +352,7 @@ export default function EnquiryPage() {
 }
 
 const inputCls =
-  "h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm outline-none transition focus:border-navy focus:bg-white";
+  "h-11 w-full rounded-tile border border-line bg-panel px-3 text-sm outline-none transition focus:border-ink focus:bg-white";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
