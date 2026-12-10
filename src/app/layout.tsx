@@ -3,6 +3,7 @@ import "./globals.css";
 import { EnquiryProvider } from "@/components/enquiry-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { getCategories, getCompanies } from "@/lib/server-db";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
@@ -24,14 +25,16 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [categories, companies] = await Promise.all([getCategories(), getCompanies()]);
+
   return (
     <html lang="en">
       <body>
         <EnquiryProvider>
-          <SiteHeader />
+          <SiteHeader categories={categories} supplierCount={companies.length} />
           <main className="min-h-[60vh]">{children}</main>
-          <SiteFooter />
+          <SiteFooter categories={categories.map((c) => ({ name: c.name, slug: c.slug }))} />
         </EnquiryProvider>
       </body>
     </html>
