@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   ArrowRight,
   ClipboardList,
@@ -11,6 +12,34 @@ import { ProductCard } from "@/components/product-card";
 import { categoryIcon } from "@/components/category-icon";
 
 export const revalidate = 120;
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const homeLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "SOREX",
+      url: siteUrl,
+      logo: `${siteUrl}/sorex-logo.png`,
+    },
+    {
+      "@type": "WebSite",
+      name: "SOREX",
+      url: siteUrl,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${siteUrl}/products?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
+};
 
 function Star({ className }: { className?: string }) {
   return (
@@ -50,6 +79,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeLd) }} />
       {/* ---------- hero ---------- */}
       <section className="relative overflow-hidden bg-surface-muted">
         <div className="mx-auto max-w-[1240px] px-4 pb-14 pt-10 sm:pb-20 lg:pb-[116px] lg:pt-[103px]">

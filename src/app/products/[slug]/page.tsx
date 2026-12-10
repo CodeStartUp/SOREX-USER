@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Building2, CheckCircle2, MapPin, Phone, ShieldCheck } from "lucide-react";
-import { getCategories, getProductBySlug, listProducts } from "@/lib/server-db";
+import { getCategories, getAllPublishedProductSlugs, getProductBySlug, listProducts } from "@/lib/server-db";
 import { priceLabel } from "@/lib/format";
 import { specChips } from "@/lib/specs";
 import { AddToEnquiry } from "@/components/add-to-enquiry";
@@ -12,6 +12,12 @@ import { ProductImage } from "@/components/product-image";
 export const revalidate = 120;
 
 type Params = Promise<{ slug: string }>;
+
+/** Pre-render every published product at build time; new slugs render on demand. */
+export async function generateStaticParams() {
+  const products = await getAllPublishedProductSlugs().catch(() => []);
+  return products.map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;

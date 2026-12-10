@@ -7,10 +7,13 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/products", "/products/"],
-        disallow: ["/enquiry", "/api/"],
+        allow: "/",
+        // The shortlist lives in localStorage and /api is the admin proxy —
+        // nothing there is useful to a crawler.
+        disallow: ["/api/", "/enquiry"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

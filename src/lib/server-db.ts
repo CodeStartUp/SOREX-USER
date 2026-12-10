@@ -1,8 +1,17 @@
+import { unstable_cache } from "next/cache";
 import type { Category, Company, Product } from "./types";
 
 const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-sorex";
 const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "";
 const useEmulator = process.env.NEXT_PUBLIC_FIREBASE_EMULATOR === "1";
+
+/**
+ * Firestore reads are slow (400–2000 ms from the REST API) and the catalogue
+ * changes only when staff edit it. Cache every query result in Next's data
+ * cache so pages are served from disk instead of waiting on Google, and the
+ * full route cache can render them statically.
+ */
+const DATA_TTL = 300;
 
 const base = useEmulator
   ? `http://127.0.0.1:8080/v1/projects/${projectId}/databases/(default)/documents`
@@ -43,6 +52,7 @@ async function runQuery(structuredQuery: unknown): Promise<Record<string, unknow
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ structuredQuery }),
+    // Only reached on a cache miss; never hold a stale entry inside the fetch.
     cache: "no-store",
   });
   if (!res.ok) {
@@ -66,7 +76,7 @@ const equal = (field: string, value: string) => ({
   },
 });
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+async function queryProductBySlug(slug: string): Promise<Product | null> {
   // The status filter must be part of the query itself: security rules evaluate
   // list results row by row, so an unfiltered slug lookup is rejected outright.
   const docs = await runQuery({
@@ -79,88 +89,110 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return doc as unknown as Product;
 }
 
-export async function getProductById(id: string): Promise<Product | null> {
-  const docs = await runQuery({
-    from: [{ collectionId: "products" }],
-    where: {
-      compositeFilter: {
-        op: "AND",
-        filters: [
-          equal("status", "published"),
-          {
-            fieldFilter: {
-              field: { fieldPath: "__name__" },
-              op: "EQUAL",
-              value: { referenceValue: `${base}/products/${id}` },
+export const getProductBySlug = unstable_cache(queryProductBySlug, ["product-by-slug"], {
+  revalidate: DATA_TTL,
+  tags: ["products"],
+});
+
+export const getProductById = unstable_cache(
+  async (id: string): Promise<Product | null> => {
+    const docs = await runQuery({
+      from: [{ collectionId: "products" }],
+      where: {
+        compositeFilter: {
+          op: "AND",
+          filters: [
+            equal("status", "published"),
+            {
+              fieldFilter: {
+                field: { fieldPath: "__name__" },
+                op: "EQUAL",
+                value: { referenceValue: `${base}/products/${id}` },
+              },
             },
-          },
-        ],
+          ],
+        },
       },
-    },
-    limit: 1,
-  });
-  const doc = docs[0];
-  if (!doc || doc.status !== "published") return null;
-  return doc as unknown as Product;
-}
-
-export async function listProducts(opts: {
-  categoryId?: string;
-  q?: string;
-  limit?: number;
-  offset?: number;
-} = {}): Promise<Product[]> {
-  const limit = opts.limit ?? 24;
-  const offset = opts.offset ?? 0;
-
-  const filters = [equal("status", "published")];
-  if (opts.categoryId) filters.push(equal("categoryId", opts.categoryId));
-
-  const docs = await runQuery({
-    from: [{ collectionId: "products" }],
-    where: { compositeFilter: { op: "AND", filters } },
-    orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
-    limit: opts.q ? 300 : limit + 1,
-    offset: opts.q ? 0 : offset,
-  });
-
-  let products = docs as unknown as Product[];
-
-  if (opts.q) {
-    const tokens = opts.q.toLowerCase().split(/\s+/).filter(Boolean);
-    products = products.filter((p) => {
-      const hay = `${p.name} ${p.companyName} ${p.categoryName} ${(p.keywords || []).join(" ")}`.toLowerCase();
-      return tokens.every((t) => hay.includes(t));
+      limit: 1,
     });
-    products = products.slice(offset, offset + limit);
-  }
+    const doc = docs[0];
+    if (!doc || doc.status !== "published") return null;
+    return doc as unknown as Product;
+  },
+  ["product-by-id"],
+  { revalidate: DATA_TTL, tags: ["products"] }
+);
 
-  return products.slice(0, limit);
-}
+export const listProducts = unstable_cache(
+  async (
+    opts: { categoryId?: string; q?: string; limit?: number; offset?: number } = {}
+  ): Promise<Product[]> => {
+    const limit = opts.limit ?? 24;
+    const offset = opts.offset ?? 0;
 
-export async function getCategories(): Promise<Category[]> {
-  const docs = await runQuery({
-    from: [{ collectionId: "categories" }],
-    orderBy: [{ field: { fieldPath: "sortOrder" }, direction: "ASCENDING" }],
-    limit: 100,
-  });
-  return (docs as unknown as Category[]).filter((c) => c.status !== "archived");
-}
+    const filters = [equal("status", "published")];
+    if (opts.categoryId) filters.push(equal("categoryId", opts.categoryId));
 
-export async function getCompanies(): Promise<Company[]> {
-  const docs = await runQuery({
-    from: [{ collectionId: "companies" }],
-    limit: 100,
-  });
-  return (docs as unknown as Company[]).filter((c) => c.status !== "archived");
-}
+    const docs = await runQuery({
+      from: [{ collectionId: "products" }],
+      where: { compositeFilter: { op: "AND", filters } },
+      orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
+      limit: opts.q ? 300 : limit + 1,
+      offset: opts.q ? 0 : offset,
+    });
 
-export async function getAllPublishedProductSlugs(): Promise<{ slug: string; updatedAt?: string }[]> {
-  const docs = await runQuery({
-    from: [{ collectionId: "products" }],
-    where: equal("status", "published"),
-    orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
-    limit: 500,
-  });
-  return (docs as unknown as Product[]).map((p) => ({ slug: p.slug }));
-}
+    let products = docs as unknown as Product[];
+
+    if (opts.q) {
+      const tokens = opts.q.toLowerCase().split(/\s+/).filter(Boolean);
+      products = products.filter((p) => {
+        const hay = `${p.name} ${p.companyName} ${p.categoryName} ${(p.keywords || []).join(" ")}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      });
+      products = products.slice(offset, offset + limit);
+    }
+
+    return products.slice(0, limit);
+  },
+  ["product-list"],
+  { revalidate: DATA_TTL, tags: ["products"] }
+);
+
+export const getCategories = unstable_cache(
+  async (): Promise<Category[]> => {
+    const docs = await runQuery({
+      from: [{ collectionId: "categories" }],
+      orderBy: [{ field: { fieldPath: "sortOrder" }, direction: "ASCENDING" }],
+      limit: 100,
+    });
+    return (docs as unknown as Category[]).filter((c) => c.status !== "archived");
+  },
+  ["categories"],
+  { revalidate: DATA_TTL, tags: ["categories"] }
+);
+
+export const getCompanies = unstable_cache(
+  async (): Promise<Company[]> => {
+    const docs = await runQuery({
+      from: [{ collectionId: "companies" }],
+      limit: 100,
+    });
+    return (docs as unknown as Company[]).filter((c) => c.status !== "archived");
+  },
+  ["companies"],
+  { revalidate: DATA_TTL, tags: ["companies"] }
+);
+
+export const getAllPublishedProductSlugs = unstable_cache(
+  async (): Promise<{ slug: string; updatedAt?: string }[]> => {
+    const docs = await runQuery({
+      from: [{ collectionId: "products" }],
+      where: equal("status", "published"),
+      orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
+      limit: 500,
+    });
+    return (docs as unknown as Product[]).map((p) => ({ slug: p.slug, updatedAt: p.updatedAt }));
+  },
+  ["product-slugs"],
+  { revalidate: DATA_TTL, tags: ["products"] }
+);

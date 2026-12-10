@@ -9,6 +9,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "All products",
   description: "Browse all industrial products on SOREX. Filter by category and send a direct enquiry.",
+  alternates: { canonical: "/products" },
 };
 
 const PAGE_SIZE = 12;

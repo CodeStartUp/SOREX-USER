@@ -41,6 +41,8 @@ export type Product = {
   status: "draft" | "published" | "archived";
   seoTitle?: string;
   seoDescription?: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type EnquiryItem = {
