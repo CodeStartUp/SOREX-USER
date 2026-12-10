@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -8,7 +7,7 @@ import { priceLabel } from "@/lib/format";
 import { specChips } from "@/lib/specs";
 import { AddToEnquiry } from "@/components/add-to-enquiry";
 import { ProductCard } from "@/components/product-card";
-import { ProductArt } from "@/components/product-art";
+import { ProductImage } from "@/components/product-image";
 
 export const revalidate = 120;
 
@@ -91,11 +90,12 @@ export default async function ProductPage({ params }: { params: Params }) {
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
           <div className="relative aspect-square overflow-hidden rounded-tile border border-line bg-tile sm:aspect-[4/3]">
-            {image ? (
-              <Image src={image} alt={product.name} fill sizes="(max-width: 1024px) 100vw, 55vw" className="object-cover" priority />
-            ) : (
-              <ProductArt product={product} />
-            )}
+            <ProductImage
+              product={product}
+              src={image}
+              sizes="(max-width: 1024px) 100vw, 55vw"
+              priority
+            />
           </div>
 
           <div className="mt-5 rounded-panel border border-line bg-white p-5">

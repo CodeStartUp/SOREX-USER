@@ -207,13 +207,7 @@ export default function EnquiryPage() {
                 return (
                   <div key={it.productId} className={`flex gap-4 border-b border-line p-4 last:border-0 ${unavailable ? "opacity-60" : ""}`}>
                     <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-tile bg-tile">
-                      {p?.images?.[0] ? (
-                        <Image src={p.images[0]} alt={p.name} fill sizes="80px" className="object-cover" />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-navy-100 to-slate-100 text-sm font-black text-navy/30">
-                          {p ? initials(p.name) : "—"}
-                        </div>
-                      )}
+                      <Thumb product={p} />
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -360,5 +354,30 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</span>
       {children}
     </label>
+  );
+}
+
+/** 80px list thumbnail; falls back to initials if the host drops the photo. */
+function Thumb({ product }: { product?: Product | null }) {
+  const [broken, setBroken] = useState(false);
+  const src = product?.images?.[0];
+
+  if (!product || !src || broken) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-navy-100 to-slate-100 text-sm font-black text-navy/30">
+        {product ? initials(product.name) : "—"}
+      </div>
+    );
+  }
+
+  return (
+    <Image
+      src={src}
+      alt={product.name}
+      fill
+      sizes="80px"
+      className="object-cover"
+      onError={() => setBroken(true)}
+    />
   );
 }

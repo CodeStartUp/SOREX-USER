@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
 import { priceLabel } from "@/lib/format";
 import { AddToEnquiry } from "./add-to-enquiry";
-import { ProductArt } from "./product-art";
+import { ProductImage } from "./product-image";
 
 export function ProductCard({ product }: { product: Product }) {
   const image = product.images?.[0];
@@ -14,17 +13,12 @@ export function ProductCard({ product }: { product: Product }) {
         href={`/products/${product.slug}`}
         className="relative block aspect-square overflow-hidden rounded-tile bg-tile"
       >
-        {image ? (
-          <Image
-            src={image}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <ProductArt product={product} />
-        )}
+        <ProductImage
+          product={product}
+          src={image}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition duration-300 group-hover:scale-[1.03]"
+        />
       </Link>
 
       <div className="flex flex-1 flex-col pt-4">
