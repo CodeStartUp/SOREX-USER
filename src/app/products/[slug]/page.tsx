@@ -8,6 +8,8 @@ import { specChips } from "@/lib/specs";
 import { AddToEnquiry } from "@/components/add-to-enquiry";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
+import { RecentlyViewedTracker } from "@/components/recently-viewed-tracker";
+import { RecentlyViewedRail } from "@/components/interest-rail";
 
 export const revalidate = 120;
 
@@ -48,11 +50,16 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, categories] = await Promise.all([
-    listProducts({ categoryId: product.categoryId, limit: 5 }),
+  const [catalogue, categories] = await Promise.all([
+    listProducts({ limit: 200 }),
     getCategories(),
   ]);
-  const relatedOnly = related.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedOnly = catalogue
+    .filter((p) => p.categoryId === product.categoryId && p.id !== product.id)
+    .slice(0, 4);
+  const sameSupplier = catalogue
+    .filter((p) => p.companyId === product.companyId && p.id !== product.id && p.categoryId !== product.categoryId)
+    .slice(0, 4);
   const categorySlug = categories.find((c) => c.id === product.categoryId)?.slug ?? product.categoryId;
 
   const ld = {
@@ -80,6 +87,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <RecentlyViewedTracker product={product} />
 
       <nav className="text-xs text-muted">
         <Link href="/" className="hover:text-navy">Home</Link>
@@ -211,7 +219,8 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       {relatedOnly.length > 0 && (
         <section className="mt-14">
-          <h2 className="section-title">More in {product.categoryName}</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-faint">Similar products</p>
+          <h2 className="mt-2 section-title">More in {product.categoryName}</h2>
           <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-5">
             {relatedOnly.map((p) => (
               <ProductCard key={p.id} product={p} />
@@ -219,6 +228,20 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
         </section>
       )}
+
+      {sameSupplier.length > 0 && (
+        <section className="mt-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-faint">From the same supplier</p>
+          <h2 className="mt-2 section-title">More from {product.companyName}</h2>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-5">
+            {sameSupplier.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <RecentlyViewedRail excludeId={product.id} />
     </div>
   );
 }

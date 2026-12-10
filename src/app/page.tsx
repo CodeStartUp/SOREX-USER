@@ -10,6 +10,7 @@ import {
 import { getCategories, getCompanies, listProducts } from "@/lib/server-db";
 import { ProductCard } from "@/components/product-card";
 import { categoryIcon } from "@/components/category-icon";
+import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
 
 export const revalidate = 120;
 
@@ -188,6 +189,28 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <RecommendedForYou
+        catalogue={catalogue.map((p) => ({
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          companyId: p.companyId,
+          companyName: p.companyName,
+          categoryId: p.categoryId,
+          categoryName: p.categoryName,
+          images: p.images,
+          priceMinMinor: p.priceMinMinor,
+          priceMaxMinor: p.priceMaxMinor,
+          priceOnRequest: p.priceOnRequest,
+          unit: p.unit,
+          keywords: p.keywords ?? [],
+        }))}
+      />
+
+      <div className="mx-auto max-w-[1240px] px-4">
+        <RecentlyViewedRail />
+      </div>
 
       {/* ---------- categories ---------- */}
       <section id="categories" className="mx-auto max-w-[1240px] px-4 pt-14 lg:pt-20">
