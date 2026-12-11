@@ -15,33 +15,79 @@ function initials(name: string) {
     .join("");
 }
 
-/** Logo tile: renders the uploaded S3 logo, then falls back to initials. */
+/** Designed placeholder tile, used until a company logo lands in SOREX storage. */
+function LogoPlaceholder({ name, size }: { name: string; size: number }) {
+  return (
+    <span
+      className="relative grid shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-tile"
+      style={{ width: size, height: size }}
+      aria-label={`${name} logo placeholder`}
+    >
+      <span className="blueprint-grid pointer-events-none absolute inset-0 opacity-80" aria-hidden />
+      <span
+        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/70 via-transparent to-ink/[0.06]"
+        aria-hidden
+      />
+      <span className="tick tick-tl" aria-hidden />
+      <span className="tick tick-tr" aria-hidden />
+      <span className="tick tick-bl" aria-hidden />
+      <span className="tick tick-br" aria-hidden />
+      <span
+        className="relative font-display uppercase leading-none tracking-[0.02em] text-navy/65"
+        style={{ fontSize: Math.max(11, size * 0.28) }}
+      >
+        {initials(name)}
+      </span>
+      <span
+        className="absolute bottom-1 left-1/2 -translate-x-1/2 font-mono uppercase tracking-[0.16em] text-navy/35"
+        style={{ fontSize: Math.max(5, size * 0.075) }}
+      >
+        SOREX
+      </span>
+      <span className="absolute right-1.5 top-1.5 h-1 w-1 rounded-full bg-accent/70" aria-hidden />
+    </span>
+  );
+}
+
+/** Logo tile: renders the uploaded S3 logo, then the designed placeholder. */
 export function SupplierLogo({ company, size = 56 }: { company: Company; size?: number }) {
   const [broken, setBroken] = useState(false);
   const show = Boolean(company.logoUrl) && !broken;
+
+  if (!show) return <LogoPlaceholder name={company.name} size={size} />;
 
   return (
     <span
       className="grid shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-white"
       style={{ width: size, height: size }}
     >
-      {show ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={company.logoUrl}
-          alt={company.name}
-          className="h-full w-full object-contain p-1.5"
-          loading="lazy"
-          onError={() => setBroken(true)}
-        />
-      ) : (
-        <span
-          className="font-display uppercase leading-none text-navy/70"
-          style={{ fontSize: Math.max(12, size * 0.3) }}
-        >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={company.logoUrl}
+        alt={company.name}
+        className="h-full w-full object-contain p-1.5"
+        loading="lazy"
+        onError={() => setBroken(true)}
+      />
+    </span>
+  );
+}
+
+function MediaPending({ company }: { company: Company }) {
+  return (
+    <span className="relative block aspect-square overflow-hidden rounded-lg border border-dashed border-line bg-tile">
+      <span className="blueprint-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/60 via-transparent to-ink/[0.05]" aria-hidden />
+      <span className="tick tick-tl" aria-hidden />
+      <span className="tick tick-tr" aria-hidden />
+      <span className="tick tick-bl" aria-hidden />
+      <span className="tick tick-br" aria-hidden />
+      <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-2 text-center">
+        <span className="font-display uppercase leading-none text-navy/50" style={{ fontSize: 18 }}>
           {initials(company.name)}
         </span>
-      )}
+        <span className="font-mono text-[8px] uppercase tracking-[0.18em] text-navy/40">Photos pending</span>
+      </span>
     </span>
   );
 }
@@ -126,13 +172,17 @@ export function SupplierShowcase({
                 </Link>
               </div>
 
-              {items.length > 0 && (
-                <div className="mt-3 grid grid-cols-2 gap-2">
+              {items.length > 0 ? (
+                <div className={`mt-3 grid gap-2 ${items.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
                   {items.map((p) => (
                     <Link key={p.id} href={`/products/${p.slug}`} aria-label={p.name}>
                       <Thumb product={p} />
                     </Link>
                   ))}
+                </div>
+              ) : (
+                <div className="mt-3">
+                  <MediaPending company={company} />
                 </div>
               )}
             </div>
