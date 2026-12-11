@@ -133,7 +133,7 @@ export const getProductById = unstable_cache(
 
 export const listProducts = unstable_cache(
   async (
-    opts: { categoryId?: string; q?: string; limit?: number; offset?: number } = {}
+    opts: { categoryId?: string; companyId?: string; q?: string; limit?: number; offset?: number } = {}
   ): Promise<Product[]> => {
     const limit = opts.limit ?? 24;
     const offset = opts.offset ?? 0;
@@ -141,15 +141,23 @@ export const listProducts = unstable_cache(
     const filters = [equal("status", "published")];
     if (opts.categoryId) filters.push(equal("categoryId", opts.categoryId));
 
+    // Supplier filtering happens in memory so we never depend on a
+    // status+companyId+createdAt composite index.
+    const clientFilter = Boolean(opts.q || opts.companyId);
+
     const docs = await runQuery({
       from: [{ collectionId: "products" }],
       where: { compositeFilter: { op: "AND", filters } },
       orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
-      limit: opts.q ? 300 : limit + 1,
-      offset: opts.q ? 0 : offset,
+      limit: clientFilter ? 300 : limit + 1,
+      offset: clientFilter ? 0 : offset,
     });
 
     let products = docs as unknown as Product[];
+
+    if (opts.companyId) {
+      products = products.filter((p) => p.companyId === opts.companyId);
+    }
 
     if (opts.q) {
       const tokens = opts.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -157,8 +165,9 @@ export const listProducts = unstable_cache(
         const hay = `${p.name} ${p.companyName} ${p.categoryName} ${(p.keywords || []).join(" ")}`.toLowerCase();
         return tokens.every((t) => hay.includes(t));
       });
-      products = products.slice(offset, offset + limit);
     }
+
+    if (clientFilter) products = products.slice(offset, offset + limit);
 
     return products.slice(0, limit);
   },

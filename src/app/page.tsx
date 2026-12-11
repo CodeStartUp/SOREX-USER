@@ -11,6 +11,7 @@ import { getCategories, getCompanies, listProducts } from "@/lib/server-db";
 import { ProductCard } from "@/components/product-card";
 import { categoryIcon } from "@/components/category-icon";
 import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
+import { SupplierLogo, SupplierShowcase } from "@/components/supplier-showcase";
 
 export const revalidate = 120;
 
@@ -84,40 +85,46 @@ export default async function HomePage() {
       {/* ---------- hero ---------- */}
       <section className="relative overflow-hidden bg-surface-muted">
         <div className="mx-auto max-w-[1240px] px-4 pb-14 pt-10 sm:pb-20 lg:pb-[116px] lg:pt-[103px]">
-          <Star className="pointer-events-none absolute right-[-24px] top-8 h-24 w-24 text-ink sm:right-6 lg:right-[81px] lg:top-[86px] lg:h-[104px] lg:w-[104px]" />
+          <Star className="pointer-events-none absolute right-[-24px] top-8 h-24 w-24 text-ink sm:right-6 lg:hidden" />
           <Star className="pointer-events-none absolute right-24 top-40 hidden h-9 w-9 text-ink/80 lg:block lg:right-[634px] lg:top-[297px] lg:h-14 lg:w-14" />
 
-          <h1 className="max-w-[577px] font-display text-[34px] uppercase leading-[1.0] tracking-[-0.01em] text-ink sm:text-[52px] sm:leading-[1.02] lg:text-[64px] lg:leading-[64px]">
-            Source industrial.
-            <br />
-            One enquiry.
-            <br />
-            Direct quotes.
-          </h1>
+          <div className="lg:grid lg:grid-cols-[minmax(0,577px)_minmax(0,1fr)] lg:items-start lg:gap-16">
+            <div>
+              <h1 className="max-w-[577px] font-display text-[34px] uppercase leading-[1.0] tracking-[-0.01em] text-ink sm:text-[52px] sm:leading-[1.02] lg:text-[64px] lg:leading-[64px]">
+                Source industrial.
+                <br />
+                One enquiry.
+                <br />
+                Direct quotes.
+              </h1>
 
-          <p className="mt-4 max-w-[545px] text-base leading-[22px] text-muted sm:mt-6">
-            Pumps, valves, motors and fittings from verified Indian manufacturers. Shortlist what you
-            need, send one request, and every supplier quotes you directly.
-          </p>
+              <p className="mt-4 max-w-[545px] text-base leading-[22px] text-muted sm:mt-6">
+                Pumps, valves, motors and fittings from verified Indian manufacturers. Shortlist what you
+                need, send one request, and every supplier quotes you directly.
+              </p>
 
-          <Link
-            href="/products"
-            className="mt-6 inline-flex h-[52px] w-full items-center justify-center rounded-control bg-accent px-[54px] text-base font-medium text-white transition hover:bg-accent-dark sm:mt-8 sm:w-auto"
-          >
-            Browse products
-          </Link>
+              <Link
+                href="/products"
+                className="mt-6 inline-flex h-[52px] w-full items-center justify-center rounded-control bg-accent px-[54px] text-base font-medium text-white transition hover:bg-accent-dark sm:mt-8 sm:w-auto"
+              >
+                Browse products
+              </Link>
 
-          <div className="mt-10 flex max-w-[596px] items-start gap-4 sm:gap-8">
-            {stats.map((stat, i) => (
-              <div key={stat.label} className={`flex ${i > 0 ? "border-l border-line pl-4 sm:pl-8" : ""}`}>
-                <div>
-                  <p className="font-sans text-[32px] font-bold leading-[54px] tracking-tight text-ink tabular-nums sm:text-[40px]">
-                    {stat.value}
-                  </p>
-                  <p className="max-w-[140px] text-sm leading-[22px] text-muted sm:text-base">{stat.label}</p>
-                </div>
+              <div className="mt-10 flex max-w-[596px] items-start gap-4 sm:gap-8">
+                {stats.map((stat, i) => (
+                  <div key={stat.label} className={`flex ${i > 0 ? "border-l border-line pl-4 sm:pl-8" : ""}`}>
+                    <div>
+                      <p className="font-sans text-[32px] font-bold leading-[54px] tracking-tight text-ink tabular-nums sm:text-[40px]">
+                        {stat.value}
+                      </p>
+                      <p className="max-w-[140px] text-sm leading-[22px] text-muted sm:text-base">{stat.label}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <SupplierShowcase companies={companies} products={catalogue} />
           </div>
         </div>
       </section>
@@ -129,11 +136,16 @@ export default async function HomePage() {
             <p className="font-sans text-[11px] font-medium uppercase tracking-[0.3em] text-white/50">
               Suppliers on SOREX
             </p>
-            <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-10">
               {companies.map((c) => (
-                <span key={c.id} className="font-display text-xl uppercase leading-none text-white/95 sm:text-2xl">
-                  {c.name}
-                </span>
+                <Link
+                  key={c.id}
+                  href={`/products?company=${c.id}`}
+                  className="flex items-center gap-3 text-white/95 transition hover:text-white"
+                >
+                  <SupplierLogo company={c} size={38} />
+                  <span className="font-display text-lg uppercase leading-none sm:text-xl">{c.name}</span>
+                </Link>
               ))}
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-control border border-white/20 px-3 py-1 text-xs text-white/70">

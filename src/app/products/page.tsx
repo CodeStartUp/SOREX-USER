@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SlidersHorizontal } from "lucide-react";
-import { getCategories, listProducts } from "@/lib/server-db";
+import { getCategories, getCompanies, listProducts } from "@/lib/server-db";
 import { ProductCard } from "@/components/product-card";
 
 export const revalidate = 60;
@@ -14,19 +14,22 @@ export const metadata: Metadata = {
 
 const PAGE_SIZE = 12;
 
-type SearchParams = Promise<{ q?: string; category?: string; page?: string }>;
+type SearchParams = Promise<{ q?: string; category?: string; company?: string; page?: string }>;
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const q = params.q?.trim() || "";
   const categorySlug = params.category || "";
+  const companySlug = params.company || "";
   const page = Math.max(1, Number(params.page || "1") || 1);
 
-  const categories = await getCategories();
+  const [categories, companies] = await Promise.all([getCategories(), getCompanies()]);
   const activeCategory = categories.find((c) => c.slug === categorySlug);
+  const activeCompany = companies.find((c) => c.slug === companySlug || c.id === companySlug);
 
   const products = await listProducts({
     categoryId: activeCategory?.id,
+    companyId: activeCompany?.id,
     q: q || undefined,
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
@@ -34,9 +37,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   const buildHref = (overrides: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
-    const next = { q, category: categorySlug, page: String(page), ...overrides };
+    const next = { q, category: categorySlug, company: companySlug, page: String(page), ...overrides };
     if (next.q) sp.set("q", next.q);
     if (next.category) sp.set("category", next.category);
+    if (next.company) sp.set("company", next.company);
     if (next.page && next.page !== "1") sp.set("page", next.page);
     const s = sp.toString();
     return s ? `/products?${s}` : "/products";
@@ -54,18 +58,38 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             <span className="text-navy">{activeCategory.name}</span>
           </>
         )}
+        {activeCompany && (
+          <>
+            <span className="mx-1.5">/</span>
+            <span className="text-navy">{activeCompany.name}</span>
+          </>
+        )}
       </nav>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-[32px] uppercase leading-[1.05] tracking-[-0.01em] text-ink sm:text-[40px]">
-            {activeCategory ? activeCategory.name : "All products"}
+            {activeCompany ? activeCompany.name : activeCategory ? activeCategory.name : "All products"}
           </h1>
           <p className="mt-2 text-base text-muted">
-            {q ? `Results for “${q}”` : "Compare price ranges and send one enquiry to multiple suppliers."}
+            {q
+              ? `Results for “${q}”`
+              : activeCompany
+                ? `Products supplied by ${activeCompany.name}. Send one enquiry for a direct quote.`
+                : "Compare price ranges and send one enquiry to multiple suppliers."}
           </p>
         </div>
-        <p className="text-xs text-faint tabular-nums">Page {page}</p>
+        <div className="flex items-center gap-3">
+          {activeCompany && (
+            <Link
+              href={buildHref({ company: undefined, page: "1" })}
+              className="rounded-control border border-line bg-white px-3 py-1.5 text-xs font-semibold text-navy hover:border-navy/30"
+            >
+              Clear supplier
+            </Link>
+          )}
+          <p className="text-xs text-faint tabular-nums">Page {page}</p>
+        </div>
       </div>
 
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
@@ -76,7 +100,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
             </p>
             <div className="flex flex-wrap gap-1.5 lg:flex-col">
               <Link
-                href={buildHref({ category: undefined, page: "1" })}
+                href={buildHref({ category: undefined, company: undefined, page: "1" })}
                 className={`rounded-control px-3 py-2 text-sm font-medium transition ${
                   !activeCategory ? "bg-navy text-white" : "text-navy hover:bg-surface"
                 }`}
