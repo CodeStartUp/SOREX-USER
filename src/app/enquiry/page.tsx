@@ -53,7 +53,11 @@ export default function EnquiryPage() {
       if (!cancelled) {
         // Deleted or unpublished products drop out of the shortlist entirely.
         for (const entry of entries) {
-          if (entry.gone) remove(entry.id);
+          if (entry.gone) {
+            for (const it of items) {
+              if (it.productId === entry.id) remove(it.key);
+            }
+          }
         }
         setLive(Object.fromEntries(entries.map((e) => [e.id, e.product])));
         setLoading(false);
@@ -73,6 +77,7 @@ export default function EnquiryPage() {
         if (!p) return [];
         return [
           {
+            key: it.key,
             productId: p.id,
             slug: p.slug,
             name: p.name,
@@ -84,6 +89,7 @@ export default function EnquiryPage() {
             unit: p.unit || "piece",
             qty: it.qty,
             note: it.note || "",
+            variants: it.variants,
           },
         ];
       }),
@@ -209,7 +215,7 @@ export default function EnquiryPage() {
                 const p = live[it.productId];
                 const unavailable = !loading && !p;
                 return (
-                  <div key={it.productId} className={`flex gap-3 border-b border-line p-3 last:border-0 sm:gap-4 sm:p-4 ${unavailable ? "opacity-60" : ""}`}>
+                  <div key={it.key} className={`flex gap-3 border-b border-line p-3 last:border-0 sm:gap-4 sm:p-4 ${unavailable ? "opacity-60" : ""}`}>
                     <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-tile bg-tile sm:h-20 sm:w-20">
                       <Thumb product={p} />
                     </div>
@@ -219,9 +225,16 @@ export default function EnquiryPage() {
                         <div className="min-w-0">
                           <p className="truncate text-xs text-muted">{p?.companyName || "Unavailable product"}</p>
                           <p className="truncate text-sm font-semibold text-navy">{p?.name || it.slug}</p>
+                          {it.variants && Object.keys(it.variants).length > 0 && (
+                            <p className="truncate text-[11px] text-muted">
+                              {Object.entries(it.variants)
+                                .map(([name, value]) => `${name}: ${value}`)
+                                .join(" · ")}
+                            </p>
+                          )}
                         </div>
                         <button
-                          onClick={() => remove(it.productId)}
+                          onClick={() => remove(it.key)}
                           className="rounded-md p-1.5 text-muted transition hover:bg-red-50 hover:text-accent"
                           aria-label="Remove item"
                         >
@@ -240,7 +253,7 @@ export default function EnquiryPage() {
                             <div className="flex items-center rounded-control border border-line">
                               <button
                                 type="button"
-                                onClick={() => setQty(it.productId, it.qty - 1)}
+                                onClick={() => setQty(it.key, it.qty - 1)}
                                 className="flex h-8 w-8 items-center justify-center text-navy hover:bg-surface"
                                 aria-label="Decrease quantity"
                               >
@@ -250,13 +263,13 @@ export default function EnquiryPage() {
                                 type="number"
                                 min={1}
                                 value={it.qty}
-                                onChange={(e) => setQty(it.productId, Number(e.target.value) || 1)}
+                                onChange={(e) => setQty(it.key, Number(e.target.value) || 1)}
                                 className="h-8 w-12 border-x border-line text-center text-sm font-semibold outline-none"
                                 aria-label="Quantity"
                               />
                               <button
                                 type="button"
-                                onClick={() => setQty(it.productId, it.qty + 1)}
+                                onClick={() => setQty(it.key, it.qty + 1)}
                                 className="flex h-8 w-8 items-center justify-center text-navy hover:bg-surface"
                                 aria-label="Increase quantity"
                               >
@@ -266,7 +279,7 @@ export default function EnquiryPage() {
                           </div>
                           <input
                             value={it.note || ""}
-                            onChange={(e) => setNote(it.productId, e.target.value)}
+                            onChange={(e) => setNote(it.key, e.target.value)}
                             placeholder="Note for the supplier (optional)"
                             maxLength={200}
                             className="mt-2 h-8 w-full rounded-md border border-line bg-surface px-2 text-xs outline-none focus:border-navy focus:bg-white"

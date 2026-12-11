@@ -2,25 +2,28 @@
 
 import { useState } from "react";
 import { Check, Plus } from "lucide-react";
-import { useEnquiry, MAX_ITEMS } from "./enquiry-provider";
+import { lineKey, useEnquiry, MAX_ITEMS } from "./enquiry-provider";
 
 export function AddToEnquiry({
   productId,
   slug,
   size = "sm",
+  variants,
 }: {
   productId: string;
   slug: string;
   size?: "sm" | "lg";
+  variants?: Record<string, string>;
 }) {
   const { add, items } = useEnquiry();
   const [added, setAdded] = useState(false);
-  const inList = items.some((i) => i.productId === productId);
+  const key = lineKey(productId, variants);
+  const inList = items.some((i) => i.key === key);
   const full = items.length >= MAX_ITEMS && !inList;
 
   function onClick() {
     if (full) return;
-    add({ productId, slug });
+    add({ productId, slug, variants });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1500);
   }

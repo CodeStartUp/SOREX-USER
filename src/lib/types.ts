@@ -22,6 +22,9 @@ export type Category = {
 
 export type ProductSpec = { label: string; value: string };
 
+/** A selectable option group such as "Size" or "Colour". */
+export type VariantGroup = { name: string; options: string[] };
+
 export type Product = {
   id: string;
   slug: string;
@@ -39,6 +42,7 @@ export type Product = {
   minOrderQty?: number;
   images: string[];
   specs?: ProductSpec[];
+  variantGroups?: VariantGroup[];
   status: "draft" | "published" | "archived";
   seoTitle?: string;
   seoDescription?: string;
@@ -58,11 +62,14 @@ export type EnquiryItem = {
   unit: string;
   qty: number;
   note?: string;
+  variants?: Record<string, string>;
 };
 
 export type StoredItem = {
+  key: string;
   productId: string;
   slug: string;
   qty: number;
   note?: string;
+  variants?: Record<string, string>;
 };

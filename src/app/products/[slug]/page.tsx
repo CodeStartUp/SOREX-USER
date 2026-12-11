@@ -5,9 +5,9 @@ import { Building2, CheckCircle2, MapPin, Phone, ShieldCheck } from "lucide-reac
 import { getCategories, getAllPublishedProductSlugs, getProductBySlug, listProducts } from "@/lib/server-db";
 import { priceLabel } from "@/lib/format";
 import { specChips } from "@/lib/specs";
-import { AddToEnquiry } from "@/components/add-to-enquiry";
 import { ProductCard } from "@/components/product-card";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductPurchase } from "@/components/product-purchase";
 import { RecentlyViewedTracker } from "@/components/recently-viewed-tracker";
 import { RecentlyViewedRail } from "@/components/interest-rail";
 
@@ -174,15 +174,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <p className="mt-1 text-xs text-muted">per {product.unit || "piece"} · final quote from supplier</p>
             </div>
 
-            <div className="mt-5 flex flex-col gap-2">
-              <AddToEnquiry productId={product.id} slug={product.slug} size="lg" />
-              <Link
-                href="/enquiry"
-                className="inline-flex h-11 items-center justify-center rounded-control border border-line-strong text-sm font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-white"
-              >
-                View enquiry list
-              </Link>
-            </div>
+            <ProductPurchase product={product} />
 
             <ul className="mt-6 space-y-2.5 text-sm text-navy/75">
               <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Send one enquiry for multiple products</li>
