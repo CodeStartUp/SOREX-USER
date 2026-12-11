@@ -92,6 +92,21 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         </div>
       </div>
 
+      {activeCompany?.images && activeCompany.images.length > 0 && (
+        <div className="mt-5 grid grid-cols-3 gap-2 overflow-hidden rounded-panel sm:gap-3">
+          {activeCompany.images.slice(0, 3).map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`${src}-${i}`}
+              src={src}
+              alt={`${activeCompany.name} photo ${i + 1}`}
+              className="h-28 w-full object-cover sm:h-40"
+              loading="lazy"
+            />
+          ))}
+        </div>
+      )}
+
       <div className="mt-6 flex flex-col gap-6 lg:flex-row">
         <aside className="lg:w-56 lg:shrink-0">
           <div className="rounded-panel border border-line bg-white p-3">

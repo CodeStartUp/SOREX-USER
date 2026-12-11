@@ -74,6 +74,26 @@ export function SupplierLogo({ company, size = 56 }: { company: Company; size?: 
 }
 
 function MediaPending({ company }: { company: Company }) {
+  const [broken, setBroken] = useState(false);
+  const cover = company.images?.[0];
+  if (cover && !broken) {
+    return (
+      <span className="relative block aspect-[16/9] overflow-hidden rounded-lg border border-line bg-tile">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={cover}
+          alt={`${company.name} facility`}
+          className="h-full w-full object-cover"
+          loading="lazy"
+          onError={() => setBroken(true)}
+        />
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 to-transparent px-2 pb-1.5 pt-6">
+          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/90">Company photos</span>
+        </span>
+      </span>
+    );
+  }
+
   return (
     <span className="relative block aspect-square overflow-hidden rounded-lg border border-dashed border-line bg-tile">
       <span className="blueprint-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />

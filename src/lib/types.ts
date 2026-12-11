@@ -9,6 +9,7 @@ export type Company = {
   website?: string;
   city?: string;
   status?: string;
+  images?: string[];
 };
 
 export type Category = {
