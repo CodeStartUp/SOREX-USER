@@ -7,7 +7,7 @@ import { priceLabel } from "@/lib/format";
 import { specChips } from "@/lib/specs";
 import { AddToEnquiry } from "@/components/add-to-enquiry";
 import { ProductCard } from "@/components/product-card";
-import { ProductImage } from "@/components/product-image";
+import { ProductGallery } from "@/components/product-gallery";
 import { RecentlyViewedTracker } from "@/components/recently-viewed-tracker";
 import { RecentlyViewedRail } from "@/components/interest-rail";
 
@@ -82,8 +82,6 @@ export default async function ProductPage({ params }: { params: Params }) {
         },
   };
 
-  const image = product.images?.[0];
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
@@ -103,14 +101,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <div className="relative aspect-square overflow-hidden rounded-tile border border-line bg-tile sm:aspect-[4/3]">
-            <ProductImage
-              product={product}
-              src={image}
-              sizes="(max-width: 1024px) 100vw, 55vw"
-              priority
-            />
-          </div>
+          <ProductGallery product={product} />
 
           <div className="mt-5 rounded-panel border border-line bg-white p-4 sm:p-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Product details</h2>
