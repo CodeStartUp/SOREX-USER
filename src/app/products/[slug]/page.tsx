@@ -104,31 +104,54 @@ export default async function ProductPage({ params }: { params: Params }) {
           <ProductGallery product={product} />
 
           <div className="mt-5 rounded-panel border border-line bg-white p-4 sm:p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Product details</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-muted">About This Product</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-7 text-navy/80">{product.description}</p>
 
-            {product.specs && product.specs.length > 0 ? (
-              <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-3">
-                {product.specs.map((spec) => (
-                  <div key={`${spec.label}-${spec.value}`} className="bg-white p-3">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{spec.label}</dt>
-                    <dd className="mt-1 font-semibold text-navy tabular-nums">{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              specChips(product, 4).length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {specChips(product, 4).map((chip) => (
-                    <span
-                      key={chip}
-                      className="rounded-sm border border-navy/10 bg-surface px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-navy/70 tabular-nums"
-                    >
-                      {chip}
-                    </span>
+            {product.features && product.features.length > 0 && (
+              <div className="mt-5">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-muted">Key Features</h3>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {product.features.map((feature, i) => (
+                    <li key={`${feature}-${i}`} className="flex items-start gap-2 text-sm leading-6 text-navy/80">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                      <span>{feature}</span>
+                    </li>
                   ))}
-                </div>
-              )
+                </ul>
+              </div>
+            )}
+
+            {product.details && product.details.trim() && (
+              <div className="mt-5">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-muted">Product Details</h3>
+                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-navy/80">{product.details}</p>
+              </div>
+            )}
+
+            {product.specs && product.specs.length > 0 && (
+              <div className="mt-5">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-muted">Specifications</h3>
+                <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line text-sm sm:grid-cols-3">
+                  {product.specs.map((spec) => (
+                    <div key={`${spec.label}-${spec.value}`} className="bg-white p-3">
+                      <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">{spec.label}</dt>
+                      <dd className="mt-1 font-semibold text-navy tabular-nums">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {(!product.specs || product.specs.length === 0) && specChips(product, 4).length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {specChips(product, 4).map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-sm border border-navy/10 bg-surface px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-navy/70 tabular-nums"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
             )}
 
             <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">

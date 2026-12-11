@@ -34,6 +34,8 @@ export type Product = {
   categoryId: string;
   categoryName: string;
   description: string;
+  details?: string;
+  features?: string[];
   keywords: string[];
   priceMinMinor: number | null;
   priceMaxMinor: number | null;
