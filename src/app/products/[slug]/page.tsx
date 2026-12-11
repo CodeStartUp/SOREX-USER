@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             />
           </div>
 
-          <div className="mt-5 rounded-panel border border-line bg-white p-5">
+          <div className="mt-5 rounded-panel border border-line bg-white p-4 sm:p-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-muted">Product details</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-7 text-navy/80">{product.description}</p>
 
@@ -172,12 +172,12 @@ export default async function ProductPage({ params }: { params: Params }) {
         </div>
 
         <div>
-          <div className="rounded-panel border border-line bg-white p-6 card-shadow lg:sticky lg:top-24">
+          <div className="rounded-panel border border-line bg-white p-4 card-shadow sm:p-6 lg:sticky lg:top-24">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-faint">{product.categoryName}</p>
-            <h1 className="mt-2 font-display text-[28px] uppercase leading-[1.08] tracking-[-0.01em] text-ink sm:text-[34px] lg:text-[40px]">{product.name}</h1>
+            <h1 className="mt-2 font-display text-[26px] uppercase leading-[1.08] tracking-[-0.01em] text-ink sm:text-[34px] lg:text-[40px]">{product.name}</h1>
             <p className="mt-2 text-sm text-muted">{product.companyName}</p>
 
-            <div className="mt-5 rounded-tile bg-panel p-5">
+            <div className="mt-5 rounded-tile bg-panel p-4 sm:p-5">
               <p className="text-xs text-muted">Indicative price</p>
               <p className="mt-1 text-[28px] font-bold leading-[34px] text-accent tabular-nums">{priceLabel(product)}</p>
               <p className="mt-1 text-xs text-muted">per {product.unit || "piece"} · final quote from supplier</p>
@@ -241,7 +241,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </section>
       )}
 
-      <RecentlyViewedRail excludeId={product.id} />
+      <RecentlyViewedRail excludeId={product.id} availableIds={catalogue.map((p) => p.id)} />
     </div>
   );
 }

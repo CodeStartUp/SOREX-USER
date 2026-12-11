@@ -59,10 +59,10 @@ export function SiteHeader({
       </div>
 
       {/* main bar */}
-      <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-4 py-2.5 sm:gap-6 sm:py-3">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="SOREX home">
-          <Image src="/sorex-logo.png" alt="" width={112} height={90} priority className="h-8 w-auto sm:h-10" />
-          <span className="font-display text-[24px] leading-none tracking-[-0.02em] text-ink sm:text-[30px]">
+      <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-3 py-2 sm:gap-6 sm:px-4 sm:py-3">
+        <Link href="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="SOREX home">
+          <Image src="/sorex-logo.png" alt="" width={112} height={90} priority className="h-7 w-auto sm:h-10" />
+          <span className="font-display text-[20px] leading-none tracking-[-0.02em] text-ink min-[380px]:text-[24px] sm:text-[30px]">
             SOREX
           </span>
         </Link>
@@ -116,7 +116,7 @@ export function SiteHeader({
           </button>
         </form>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0 sm:gap-2">
           <Link
             href="/products"
             aria-label="Search products"
@@ -128,7 +128,7 @@ export function SiteHeader({
             href="/enquiry"
             aria-label={`Enquiry list, ${count} items`}
             aria-current={onEnquiry ? "page" : undefined}
-            className={`relative flex h-10 items-center gap-2 rounded-control px-2.5 transition hover:bg-panel sm:px-3 ${
+            className={`relative flex h-10 items-center gap-2 rounded-control px-2 transition hover:bg-panel sm:px-3 ${
               onEnquiry ? "text-accent" : "text-ink"
             }`}
           >
@@ -149,8 +149,8 @@ export function SiteHeader({
       </div>
 
       {/* mobile search */}
-      <form action="/products" className="px-4 pb-3 md:hidden">
-        <div className="flex h-11 items-stretch overflow-hidden rounded-control border border-line-strong bg-surface">
+      <form action="/products" className="px-3 pb-2 sm:px-4 md:hidden">
+        <div className="flex h-10 items-stretch overflow-hidden rounded-control border border-line-strong bg-surface">
           <label className="sr-only" htmlFor="header-category-mobile">
             Search category
           </label>
@@ -186,12 +186,12 @@ export function SiteHeader({
       {/* category strip */}
       {categories.length > 0 && (
         <nav className="border-t border-line" aria-label="Product categories">
-          <div className="mx-auto flex max-w-[1280px] items-center gap-1 px-2 py-1.5 sm:px-4">
+          <div className="mx-auto flex max-w-[1280px] items-center gap-1 px-2 py-1 sm:px-4">
             <button
               type="button"
               onClick={() => setCatsOpen((v) => !v)}
               aria-expanded={catsOpen}
-              className="flex shrink-0 items-center gap-1.5 rounded-control px-2.5 py-1.5 text-[13px] font-bold text-ink transition hover:bg-panel"
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-bold text-ink transition hover:bg-panel"
             >
               <span className="grid h-5 w-5 place-items-center gap-[3px]">
                 <span className="block h-[2px] w-3.5 rounded bg-ink" />
@@ -215,7 +215,7 @@ export function SiteHeader({
                   <li key={c.id} className="shrink-0">
                     <Link
                       href={`/products?category=${encodeURIComponent(c.slug)}`}
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 py-1.5 text-[13px] text-ink/85 transition hover:bg-panel hover:text-ink`}
+                      className={`flex h-9 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-[13px] text-ink/85 transition hover:bg-panel hover:text-ink`}
                     >
                       <Icon className="h-4 w-4 shrink-0 text-faint" strokeWidth={1.6} />
                       {c.name}
@@ -228,15 +228,16 @@ export function SiteHeader({
             <Link
               href="/categories"
               aria-label="All categories"
-              className="ml-1 flex shrink-0 items-center gap-1 rounded-control px-2.5 py-1.5 text-[13px] font-semibold text-ink transition hover:bg-panel"
+              className="ml-1 flex h-9 shrink-0 items-center gap-1 rounded-control px-2 text-[13px] font-semibold text-ink transition hover:bg-panel sm:px-2.5"
             >
-              <span className="sm:hidden">All</span>
+              <span className="sm:hidden">Categories</span>
               <span className="hidden sm:inline">All categories</span>
             </Link>
 
             <Link
               href="/products"
-              className="ml-1 hidden shrink-0 items-center gap-1 rounded-control px-2.5 py-1.5 text-[13px] font-semibold text-accent transition hover:bg-accent/5 sm:flex"
+              aria-label="All products"
+              className="ml-1 hidden h-9 shrink-0 items-center gap-1 rounded-control px-2.5 text-[13px] font-semibold text-accent transition hover:bg-accent/5 sm:flex"
             >
               All products
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />

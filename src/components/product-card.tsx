@@ -22,7 +22,7 @@ export function ProductCard({ product }: { product: Product }) {
       </Link>
 
       <div className="flex flex-1 flex-col pt-4">
-        <h3 className="line-clamp-2 text-[18px] font-bold leading-[24px] text-ink sm:text-[20px] sm:leading-[27px]">
+        <h3 className="line-clamp-2 text-[15px] font-bold leading-[21px] text-ink sm:text-[20px] sm:leading-[27px]">
           <Link href={`/products/${product.slug}`} className="transition hover:text-accent">
             {product.name}
           </Link>
@@ -31,12 +31,12 @@ export function ProductCard({ product }: { product: Product }) {
           {product.companyName} · {product.categoryName}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+        <div className="mt-auto flex flex-col gap-2 pt-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="truncate text-[20px] font-bold leading-[32px] text-accent tabular-nums sm:text-[24px]">
+            <p className="truncate text-[18px] font-bold leading-[26px] text-accent tabular-nums sm:text-[24px] sm:leading-[32px]">
               {priceLabel(product)}
             </p>
-            <p className="text-xs text-faint">per {product.unit || "piece"}</p>
+            <p className="text-[11px] text-faint sm:text-xs">per {product.unit || "piece"}</p>
           </div>
           <AddToEnquiry productId={product.id} slug={product.slug} />
         </div>

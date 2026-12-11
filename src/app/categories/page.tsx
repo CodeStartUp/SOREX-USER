@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ArrowRight, Boxes, PackageSearch } from "lucide-react";
 import { getCategories, listProducts } from "@/lib/server-db";
 import { categoryIcon } from "@/components/category-icon";
+import { CategoryThumbs } from "@/components/category-thumbs";
 
 export const revalidate = 120;
 
@@ -21,11 +22,12 @@ export default async function CategoriesPage() {
     listProducts({ limit: 500 }),
   ]);
 
-  const byCategory = new Map<string, { count: number; sample: string[] }>();
+  const byCategory = new Map<string, { count: number; sample: string[]; images: string[] }>();
   for (const product of catalogue) {
-    const entry = byCategory.get(product.categoryId) ?? { count: 0, sample: [] };
+    const entry = byCategory.get(product.categoryId) ?? { count: 0, sample: [], images: [] };
     entry.count += 1;
     if (entry.sample.length < 3) entry.sample.push(product.name);
+    if (entry.images.length < 3 && product.images?.[0]) entry.images.push(product.images[0]);
     byCategory.set(product.categoryId, entry);
   }
 
@@ -92,11 +94,12 @@ export default async function CategoriesPage() {
                 className="group relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-tile border border-line bg-surface p-5 transition hover:border-ink hover:bg-panel lg:min-h-[220px] lg:p-6"
               >
                 <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-                <div className="relative flex items-start justify-between gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-full border border-line bg-surface text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-white">
+                <div className="relative flex items-start justify-between gap-2">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-white">
                     <Icon className="h-5.5 w-5.5" strokeWidth={1.5} />
                   </span>
-                  <span className="rounded-control bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted tabular-nums">
+                  <CategoryThumbs categoryId={c.id} images={entry?.images ?? []} size={40} max={2} />
+                  <span className="shrink-0 rounded-control bg-panel px-2.5 py-1 text-[11px] font-semibold text-muted tabular-nums">
                     {count} {count === 1 ? "product" : "products"}
                   </span>
                 </div>

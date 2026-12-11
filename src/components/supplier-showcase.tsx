@@ -157,8 +157,8 @@ export function SupplierShowcase({
   if (cards.length === 0) return null;
 
   return (
-    <aside className="hidden lg:block" aria-label="Verified suppliers">
-      <div className="rounded-tile border border-line bg-panel p-5 shadow-tile">
+    <aside className="mt-9 lg:mt-0" aria-label="Verified suppliers">
+      <div className="rounded-tile border border-line bg-panel p-4 shadow-tile sm:p-5">
         <div className="flex items-center justify-between">
           <p className="font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-muted">
             Verified suppliers
@@ -166,11 +166,11 @@ export function SupplierShowcase({
           <BadgeCheck className="h-4 w-4 text-accent" />
         </div>
 
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
           {cards.map(({ company, items }) => (
             <div
               key={company.id}
-              className="rounded-tile border border-line bg-white p-3 transition hover:border-line-strong"
+              className="w-[268px] shrink-0 snap-start rounded-tile border border-line bg-white p-3 transition hover:border-line-strong sm:w-[300px] lg:w-auto lg:shrink"
             >
               <div className="flex items-center gap-3">
                 <SupplierLogo company={company} size={44} />
@@ -186,7 +186,7 @@ export function SupplierShowcase({
                 <Link
                   href={`/products?company=${company.id}`}
                   aria-label={`View products from ${company.name}`}
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line text-muted transition hover:border-ink hover:text-ink"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line text-muted transition hover:border-ink hover:text-ink"
                 >
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>

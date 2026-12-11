@@ -42,16 +42,20 @@ export default function EnquiryPage() {
           try {
             const snap = await getDoc(doc(db, "products", it.productId));
             if (snap.exists() && snap.data().status === "published") {
-              return [it.productId, { id: snap.id, ...snap.data() } as Product] as const;
+              return { id: it.productId, product: { id: snap.id, ...snap.data() } as Product, gone: false };
             }
+            return { id: it.productId, product: null, gone: true };
           } catch {
-            /* unreadable */
+            return { id: it.productId, product: null, gone: false };
           }
-          return [it.productId, null] as const;
         })
       );
       if (!cancelled) {
-        setLive(Object.fromEntries(entries));
+        // Deleted or unpublished products drop out of the shortlist entirely.
+        for (const entry of entries) {
+          if (entry.gone) remove(entry.id);
+        }
+        setLive(Object.fromEntries(entries.map((e) => [e.id, e.product])));
         setLoading(false);
       }
     }
@@ -205,8 +209,8 @@ export default function EnquiryPage() {
                 const p = live[it.productId];
                 const unavailable = !loading && !p;
                 return (
-                  <div key={it.productId} className={`flex gap-4 border-b border-line p-4 last:border-0 ${unavailable ? "opacity-60" : ""}`}>
-                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-tile bg-tile">
+                  <div key={it.productId} className={`flex gap-3 border-b border-line p-3 last:border-0 sm:gap-4 sm:p-4 ${unavailable ? "opacity-60" : ""}`}>
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-tile bg-tile sm:h-20 sm:w-20">
                       <Thumb product={p} />
                     </div>
 
@@ -304,7 +308,7 @@ export default function EnquiryPage() {
                 <Field label="Phone *">
                   <input required value={form.phone} onChange={(e) => update("phone", e.target.value)} className={inputCls} placeholder="+91 98765 43210" inputMode="tel" />
                 </Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                   <Field label="Email">
                     <input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} className={inputCls} placeholder="you@company.com" />
                   </Field>

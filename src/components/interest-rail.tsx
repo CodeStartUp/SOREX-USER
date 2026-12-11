@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Clock3, Sparkles } from "lucide-react";
 import { useEnquiry } from "./enquiry-provider";
-import { getRecentlyViewed, type RecentItem } from "@/lib/recently-viewed";
+import { getRecentlyViewed, pruneRecentlyViewed, type RecentItem } from "@/lib/recently-viewed";
 import { AddToEnquiry } from "./add-to-enquiry";
 import { ProductImage } from "./product-image";
 import { priceLabel } from "@/lib/format";
@@ -47,12 +47,21 @@ function toProduct(item: RecentItem): Product {
   };
 }
 
-export function RecentlyViewedRail({ excludeId }: { excludeId?: string }) {
+export function RecentlyViewedRail({
+  excludeId,
+  availableIds,
+}: {
+  excludeId?: string;
+  availableIds?: string[];
+}) {
   const [items, setItems] = useState<RecentItem[]>([]);
+  const idsKey = (availableIds ?? []).join(",");
 
   useEffect(() => {
-    setItems(getRecentlyViewed().filter((i) => i.productId !== excludeId).slice(0, 4));
-  }, [excludeId]);
+    const live = pruneRecentlyViewed(availableIds ?? []).filter((i) => i.productId !== excludeId).slice(0, 4);
+    setItems(live);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [excludeId, idsKey]);
 
   if (items.length === 0) return null;
 

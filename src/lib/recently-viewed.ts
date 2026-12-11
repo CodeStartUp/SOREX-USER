@@ -44,3 +44,13 @@ export function recordRecentlyViewed(item: Omit<RecentItem, "viewedAt">) {
   items.unshift({ ...item, viewedAt: Date.now() });
   write(items);
 }
+
+/** Drop entries whose product no longer exists in the live catalogue. */
+export function pruneRecentlyViewed(availableIds: Iterable<string>): RecentItem[] {
+  if (typeof window === "undefined") return [];
+  const live = new Set(availableIds);
+  const items = read();
+  const kept = items.filter((i) => live.has(i.productId));
+  if (kept.length !== items.length) write(kept);
+  return kept.sort((a, b) => b.viewedAt - a.viewedAt);
+}

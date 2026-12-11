@@ -10,6 +10,7 @@ import {
 import { getCategories, getCompanies, listProducts } from "@/lib/server-db";
 import { ProductCard } from "@/components/product-card";
 import { categoryIcon } from "@/components/category-icon";
+import { CategoryThumbs } from "@/components/category-thumbs";
 import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
 import { SupplierLogo, SupplierShowcase } from "@/components/supplier-showcase";
 
@@ -60,8 +61,12 @@ export default async function HomePage() {
   ]);
 
   const countByCategory = new Map<string, number>();
+  const imagesByCategory = new Map<string, string[]>();
   for (const product of catalogue) {
     countByCategory.set(product.categoryId, (countByCategory.get(product.categoryId) ?? 0) + 1);
+    const shots = imagesByCategory.get(product.categoryId) ?? [];
+    if (shots.length < 3 && product.images?.[0]) shots.push(product.images[0]);
+    imagesByCategory.set(product.categoryId, shots);
   }
 
   const ranked = [...categories].sort(
@@ -110,14 +115,19 @@ export default async function HomePage() {
                 Browse products
               </Link>
 
-              <div className="mt-10 flex max-w-[596px] items-start gap-4 sm:gap-8">
+              <div className="mt-8 grid grid-cols-3 gap-3 sm:mt-10 sm:flex sm:max-w-[596px] sm:items-start sm:gap-8">
                 {stats.map((stat, i) => (
-                  <div key={stat.label} className={`flex ${i > 0 ? "border-l border-line pl-4 sm:pl-8" : ""}`}>
-                    <div>
-                      <p className="font-sans text-[32px] font-bold leading-[54px] tracking-tight text-ink tabular-nums sm:text-[40px]">
+                  <div
+                    key={stat.label}
+                    className={`flex min-w-0 ${i > 0 ? "border-l border-line pl-3 sm:pl-8" : ""}`}
+                  >
+                    <div className="min-w-0">
+                      <p className="font-sans text-[26px] font-bold leading-[34px] tracking-tight text-ink tabular-nums sm:text-[40px] sm:leading-[54px]">
                         {stat.value}
                       </p>
-                      <p className="max-w-[140px] text-sm leading-[22px] text-muted sm:text-base">{stat.label}</p>
+                      <p className="text-[12px] leading-[17px] text-muted sm:max-w-[140px] sm:text-base sm:leading-[22px]">
+                        {stat.label}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -221,7 +231,7 @@ export default async function HomePage() {
       />
 
       <div className="mx-auto max-w-[1240px] px-4">
-        <RecentlyViewedRail />
+        <RecentlyViewedRail availableIds={catalogue.map((p) => p.id)} />
       </div>
 
       {/* ---------- categories ---------- */}
@@ -253,15 +263,42 @@ export default async function HomePage() {
                           strokeWidth={1.25}
                           aria-hidden
                         />
-                        <p className="relative font-sans text-[26px] font-bold leading-[36px] text-ink sm:text-[30px] lg:text-[36px] lg:leading-[49px]">
+                        <p className="relative font-sans text-[24px] font-bold leading-[32px] text-ink sm:text-[28px] sm:leading-[36px] lg:text-[36px] lg:leading-[49px]">
                           {c.name}
                         </p>
-                        <p className="relative text-sm text-muted tabular-nums">
-                          {String(count).padStart(2, "0")} products
-                          <span className="ml-2 inline-flex items-center gap-1 text-ink opacity-0 transition group-hover:opacity-100">
-                            Browse <ArrowRight className="h-3.5 w-3.5" />
+                        <div className="relative flex items-end justify-between gap-3">
+                          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
+                            {String(count).padStart(2, "0")} products
+                            <span className="inline-flex items-center gap-1 text-ink opacity-0 transition group-hover:opacity-100">
+                              Browse <ArrowRight className="h-3.5 w-3.5" />
+                            </span>
+                          </p>                          <span className="shrink-0">
+                            <span className="sm:hidden">
+                              <CategoryThumbs
+                                categoryId={c.id}
+                                images={imagesByCategory.get(c.id) ?? []}
+                                size={36}
+                                max={2}
+                              />
+                            </span>
+                            <span className="hidden sm:block lg:hidden">
+                              <CategoryThumbs
+                                categoryId={c.id}
+                                images={imagesByCategory.get(c.id) ?? []}
+                                size={40}
+                                max={2}
+                              />
+                            </span>
+                            <span className="hidden lg:block">
+                              <CategoryThumbs
+                                categoryId={c.id}
+                                images={imagesByCategory.get(c.id) ?? []}
+                                size={52}
+                                max={3}
+                              />
+                            </span>
                           </span>
-                        </p>
+                        </div>
                       </Link>
                     );
                   })}
@@ -288,6 +325,12 @@ export default async function HomePage() {
                       <span className="block truncate text-lg font-bold leading-6 text-ink">{c.name}</span>
                       <span className="block text-xs text-muted tabular-nums">{count} products</span>
                     </span>
+                    <CategoryThumbs
+                      categoryId={c.id}
+                      images={imagesByCategory.get(c.id) ?? []}
+                      size={32}
+                      max={2}
+                    />
                     <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-faint transition group-hover:text-ink" />
                   </Link>
                 );
