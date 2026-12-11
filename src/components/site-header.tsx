@@ -173,7 +173,7 @@ export function SiteHeader({
               type="search"
               name="q"
               placeholder="Search products…"
-              className="h-full w-full min-w-0 bg-transparent pl-2 pr-2 text-sm text-ink outline-none placeholder:text-faint"
+              className="h-full w-full min-w-0 bg-transparent pl-2 pr-2 text-base text-ink outline-none placeholder:text-faint sm:text-sm"
               aria-label="Search products"
             />
           </div>

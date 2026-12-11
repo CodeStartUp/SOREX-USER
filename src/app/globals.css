@@ -79,6 +79,8 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -86,6 +88,18 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Long unbroken strings (slugs, part numbers) must wrap, never widen the page. */
+h1,
+h2,
+h3,
+p,
+dd,
+dt,
+li {
+  overflow-wrap: break-word;
 }
 
 ::selection {

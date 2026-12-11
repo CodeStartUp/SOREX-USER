@@ -350,7 +350,7 @@ export default function EnquiryPage() {
 }
 
 const inputCls =
-  "h-11 w-full rounded-tile border border-line bg-panel px-3 text-sm outline-none transition focus:border-ink focus:bg-white";
+  "h-11 w-full rounded-tile border border-line bg-panel px-3 text-base outline-none transition focus:border-ink focus:bg-white sm:text-sm";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { EnquiryProvider } from "@/components/enquiry-provider";
 import { SiteHeader } from "@/components/site-header";
@@ -23,6 +23,13 @@ export const metadata: Metadata = {
     description: "Compare products from verified suppliers and send a direct enquiry.",
   },
   robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
