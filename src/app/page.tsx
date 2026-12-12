@@ -7,16 +7,19 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
-import { getCategories, getCompanies, listProducts } from "@/lib/server-db";
-import { ProductCard } from "@/components/product-card";
-import { categoryIcon } from "@/components/category-icon";
-import { CategoryThumbs } from "@/components/category-thumbs";
+import { getCategories, getCompanies, getHomepageSettings, listProducts } from "@/lib/server-db";
+import { ProductDetailCard } from "@/components/product-detail-card";
 import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
-import { SupplierLogo, SupplierShowcase } from "@/components/supplier-showcase";
+import { SupplierMarquee } from "@/components/supplier-marquee";
+import { HeroRotator, type HeroSlide } from "@/components/hero-rotator";
 
 export const revalidate = 120;
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+
+const DEFAULT_HEADLINE = ["Source industrial.", "One enquiry.", "Direct quotes."];
+const DEFAULT_SUBCOPY =
+  "Pumps, valves, motors and fittings from verified Indian manufacturers. Shortlist what you need, send one request, and every supplier quotes you directly.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -53,30 +56,40 @@ function Star({ className }: { className?: string }) {
 }
 
 export default async function HomePage() {
-  const [categories, companies, products, catalogue] = await Promise.all([
+  const [categories, companies, catalogue, homepage] = await Promise.all([
     getCategories(),
     getCompanies(),
-    listProducts({ limit: 8 }),
     listProducts({ limit: 500 }),
+    getHomepageSettings(),
   ]);
 
-  const countByCategory = new Map<string, number>();
-  const imagesByCategory = new Map<string, string[]>();
-  for (const product of catalogue) {
-    countByCategory.set(product.categoryId, (countByCategory.get(product.categoryId) ?? 0) + 1);
-    const shots = imagesByCategory.get(product.categoryId) ?? [];
-    if (shots.length < 3 && product.images?.[0]) shots.push(product.images[0]);
-    imagesByCategory.set(product.categoryId, shots);
-  }
+  const headlineLines = (homepage.headline ? homepage.headline.split(/\r?\n/) : DEFAULT_HEADLINE)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  const subcopy = homepage.subcopy || DEFAULT_SUBCOPY;
 
-  const ranked = [...categories].sort(
-    (a, b) => (countByCategory.get(b.id) ?? 0) - (countByCategory.get(a.id) ?? 0)
-  );
-  const mosaic = ranked.slice(0, 4);
-  const restCategories = ranked.slice(4);
+  // Hero media: staff picks first, then real catalogue photography. Both are
+  // actual uploads; the box shows its pending tile when neither exists.
+  const heroSlides: HeroSlide[] =
+    homepage.heroImages && homepage.heroImages.length > 0
+      ? homepage.heroImages.map((src, i) => ({
+          src,
+          alt: `${homepage.heroCaption || "SOREX catalogue"} — image ${i + 1}`,
+          label: homepage.heroCaption || undefined,
+        }))
+      : catalogue
+          .filter((p) => Boolean(p.images?.[0]))
+          .slice(0, 6)
+          .map((p) => ({
+            src: p.images[0],
+            alt: p.name,
+            href: `/products/${p.slug}`,
+            label: p.name,
+            note: p.companyName,
+          }));
 
-  const newest = products.slice(0, 4);
-  const more = products.slice(4, 8);
+  const detailProducts = catalogue.slice(0, 12);
 
   const stats = [
     { label: "Verified suppliers", value: String(companies.length).padStart(2, "0") },
@@ -93,20 +106,18 @@ export default async function HomePage() {
           <Star className="pointer-events-none absolute right-[-24px] top-8 h-24 w-24 text-ink sm:right-6 lg:hidden" />
           <Star className="pointer-events-none absolute right-24 top-40 hidden h-9 w-9 text-ink/80 lg:block lg:right-[634px] lg:top-[297px] lg:h-14 lg:w-14" />
 
-          <div className="lg:grid lg:grid-cols-[minmax(0,577px)_minmax(0,1fr)] lg:items-start lg:gap-16">
+          <div className="lg:grid lg:grid-cols-[minmax(0,577px)_minmax(0,1fr)] lg:items-stretch lg:gap-16">
             <div>
               <h1 className="max-w-[577px] font-display text-[34px] uppercase leading-[1.0] tracking-[-0.01em] text-ink sm:text-[52px] sm:leading-[1.02] lg:text-[64px] lg:leading-[64px]">
-                Source industrial.
-                <br />
-                One enquiry.
-                <br />
-                Direct quotes.
+                {headlineLines.map((line, i) => (
+                  <span key={`${line}-${i}`}>
+                    {line}
+                    {i < headlineLines.length - 1 && <br />}
+                  </span>
+                ))}
               </h1>
 
-              <p className="mt-4 max-w-[545px] text-base leading-[22px] text-muted sm:mt-6">
-                Pumps, valves, motors and fittings from verified Indian manufacturers. Shortlist what you
-                need, send one request, and every supplier quotes you directly.
-              </p>
+              <p className="mt-4 max-w-[545px] text-base leading-[22px] text-muted sm:mt-6">{subcopy}</p>
 
               <Link
                 href="/products"
@@ -134,7 +145,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <SupplierShowcase companies={companies} products={catalogue} />
+            <HeroRotator slides={heroSlides} kicker={homepage.heroCaption || "From the catalogue"} />
           </div>
         </div>
       </section>
@@ -142,48 +153,59 @@ export default async function HomePage() {
       {/* ---------- supplier band ---------- */}
       {companies.length > 0 && (
         <section id="suppliers" className="bg-ink text-white">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-8 lg:min-h-[122px]">
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.3em] text-white/50">
+          <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-x-8 lg:min-h-[122px]">
+            <p className="shrink-0 font-sans text-[11px] font-medium uppercase tracking-[0.3em] text-white/50">
               Suppliers on SOREX
             </p>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-10">
-              {companies.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/products?company=${c.id}`}
-                  className="flex items-center gap-3 text-white/95 transition hover:text-white"
-                >
-                  <SupplierLogo company={c} size={38} />
-                  <span className="font-display text-lg uppercase leading-none sm:text-xl">{c.name}</span>
-                </Link>
-              ))}
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-control border border-white/20 px-3 py-1 text-xs text-white/70">
+            <SupplierMarquee companies={companies} />
+            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-control border border-white/20 px-3 py-1 text-xs text-white/70 sm:self-auto">
               <ShieldCheck className="h-3.5 w-3.5" /> Checked
             </span>
           </div>
         </section>
       )}
 
-      {/* ---------- new arrivals ---------- */}
+      {/* ---------- catalogue ---------- */}
       <section id="products" className="mx-auto max-w-[1240px] px-4 pt-14 lg:pt-[72px]">
-        <h2 className="section-title text-center">New arrivals</h2>
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-5">
-          {newest.map((p) => (
-            <ProductCard key={p.id} product={p} />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="section-title">The catalogue</h2>
+            <p className="mt-2 max-w-[560px] text-sm leading-[22px] text-muted">
+              Every line carries its supplier, specifications and indicative price. Shortlist what
+              fits and send one enquiry.
+            </p>
+            {catalogue.length > 0 && (
+              <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.16em] text-faint">
+                Showing {detailProducts.length} of {catalogue.length} catalogue lines
+              </p>
+            )}
+          </div>
+          <Link
+            href="/categories"
+            className="inline-flex h-10 items-center gap-1.5 rounded-control border border-line-strong px-4 text-sm font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-white"
+          >
+            All categories <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="mt-7 grid gap-4 lg:mt-9 xl:grid-cols-2 lg:gap-5">
+          {detailProducts.map((p) => (
+            <ProductDetailCard key={p.id} product={p} />
           ))}
         </div>
-        {products.length === 0 && (
+
+        {detailProducts.length === 0 && (
           <div className="mt-8 rounded-tile border border-dashed border-line bg-panel p-10 text-center text-sm text-muted">
             No products yet. Seed the database or publish products from the admin panel.
           </div>
         )}
+
         <div className="mt-9 flex justify-center">
           <Link
             href="/products"
             className="inline-flex h-[52px] w-[218px] items-center justify-center rounded-control border border-line-strong text-base font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-white"
           >
-            View all
+            View all products
           </Link>
         </div>
       </section>
@@ -191,26 +213,6 @@ export default async function HomePage() {
       <div className="mx-auto mt-14 max-w-[1240px] px-4">
         <div className="h-px w-full bg-line" aria-hidden />
       </div>
-
-      {/* ---------- more from the catalogue ---------- */}
-      {more.length > 0 && (
-        <section className="mx-auto max-w-[1240px] px-4 pt-14">
-          <h2 className="section-title text-center">More from the catalogue</h2>
-          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-5">
-            {more.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-          <div className="mt-9 flex justify-center">
-            <Link
-              href="/products"
-              className="inline-flex h-[52px] w-[218px] items-center justify-center rounded-control border border-line-strong text-base font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-white"
-            >
-              View all
-            </Link>
-          </div>
-        </section>
-      )}
 
       <RecommendedForYou
         catalogue={catalogue.map((p) => ({
@@ -233,122 +235,6 @@ export default async function HomePage() {
       <div className="mx-auto max-w-[1240px] px-4">
         <RecentlyViewedRail availableIds={catalogue.map((p) => p.id)} />
       </div>
-
-      {/* ---------- categories ---------- */}
-      <section id="categories" className="mx-auto max-w-[1240px] px-4 pt-14 lg:pt-20">
-        <div className="rounded-shell bg-panel px-4 pb-6 pt-8 sm:px-8 sm:pb-10 sm:pt-12 lg:px-16 lg:pb-16 lg:pt-[70px]">
-          <h2 className="section-title text-center">Browse by category</h2>
-
-          <div className="mt-8 space-y-4 lg:mt-10 lg:space-y-5">
-            {[mosaic.slice(0, 2), mosaic.slice(2, 4)].map((row, rowIndex) =>
-              row.length > 0 ? (
-                <div
-                  key={rowIndex}
-                  className={`grid gap-4 sm:grid-cols-2 lg:gap-5 ${
-                    rowIndex === 0 ? "lg:grid-cols-[407fr_684fr]" : "lg:grid-cols-[684fr_407fr]"
-                  }`}
-                >
-                  {row.map((c) => {
-                    const Icon = categoryIcon(c.id);
-                    const count = countByCategory.get(c.id) ?? 0;
-                    return (
-                      <Link
-                        key={c.id}
-                        href={`/products?category=${c.slug}`}
-                        className="group relative flex min-h-[180px] flex-col justify-between overflow-hidden rounded-tile bg-white p-5 transition hover:ring-1 hover:ring-accent/50 sm:min-h-[220px] lg:min-h-[289px] lg:p-7"
-                      >
-                        <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-                        <Icon
-                          className="absolute -bottom-4 -right-3 h-28 w-28 text-ink/[0.06] transition group-hover:text-accent/10 lg:h-44 lg:w-44"
-                          strokeWidth={1.25}
-                          aria-hidden
-                        />
-                        <p className="relative font-sans text-[24px] font-bold leading-[32px] text-ink sm:text-[28px] sm:leading-[36px] lg:text-[36px] lg:leading-[49px]">
-                          {c.name}
-                        </p>
-                        <div className="relative flex items-end justify-between gap-3">
-                          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
-                            {String(count).padStart(2, "0")} products
-                            <span className="inline-flex items-center gap-1 text-ink opacity-0 transition group-hover:opacity-100">
-                              Browse <ArrowRight className="h-3.5 w-3.5" />
-                            </span>
-                          </p>                          <span className="shrink-0">
-                            <span className="sm:hidden">
-                              <CategoryThumbs
-                                categoryId={c.id}
-                                images={imagesByCategory.get(c.id) ?? []}
-                                size={36}
-                                max={2}
-                              />
-                            </span>
-                            <span className="hidden sm:block lg:hidden">
-                              <CategoryThumbs
-                                categoryId={c.id}
-                                images={imagesByCategory.get(c.id) ?? []}
-                                size={40}
-                                max={2}
-                              />
-                            </span>
-                            <span className="hidden lg:block">
-                              <CategoryThumbs
-                                categoryId={c.id}
-                                images={imagesByCategory.get(c.id) ?? []}
-                                size={52}
-                                max={3}
-                              />
-                            </span>
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : null
-            )}
-          </div>
-
-          {restCategories.length > 0 && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:mt-5 lg:grid-cols-3 lg:gap-5">
-              {restCategories.map((c) => {
-                const Icon = categoryIcon(c.id);
-                const count = countByCategory.get(c.id) ?? 0;
-                return (
-                  <Link
-                    key={c.id}
-                    href={`/products?category=${c.slug}`}
-                    className="group flex items-center gap-3 rounded-tile bg-white p-4 transition hover:ring-1 hover:ring-accent/50"
-                  >
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-panel text-ink transition group-hover:bg-ink group-hover:text-white">
-                      <Icon className="h-5 w-5" strokeWidth={1.5} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-lg font-bold leading-6 text-ink">{c.name}</span>
-                      <span className="block text-xs text-muted tabular-nums">{count} products</span>
-                    </span>
-                    <CategoryThumbs
-                      categoryId={c.id}
-                      images={imagesByCategory.get(c.id) ?? []}
-                      size={32}
-                      max={2}
-                    />
-                    <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-faint transition group-hover:text-ink" />
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="mt-6 flex justify-center lg:mt-8">
-            <Link
-              href="/categories"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-control border border-line-strong bg-white px-6 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white"
-            >
-              View all categories
-              <ArrowRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* ---------- process ---------- */}
       <section id="process" className="mx-auto max-w-[1240px] px-4 pt-16 lg:pt-[88px]">

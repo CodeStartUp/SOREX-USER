@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TAGS = new Set(["products", "categories", "companies"]);
+const TAGS = new Set(["products", "categories", "companies", "homepage"]);
 
 /**
  * Called by the admin panel after a catalogue write so the public site

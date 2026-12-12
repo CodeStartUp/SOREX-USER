@@ -20,6 +20,14 @@ export type Category = {
   status?: string;
 };
 
+/** Staff-editable homepage copy and hero media, stored at settings/homepage. */
+export type HomepageSettings = {
+  headline?: string;
+  subcopy?: string;
+  heroImages?: string[];
+  heroCaption?: string;
+};
+
 export type ProductSpec = { label: string; value: string; options?: string[] };
 
 /** A selectable option group such as "Size" or "Colour". */

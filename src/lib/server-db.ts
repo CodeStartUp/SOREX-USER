@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import type { Category, Company, Product } from "./types";
+import type { Category, Company, HomepageSettings, Product } from "./types";
 
 const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-sorex";
 const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "";
@@ -83,6 +83,46 @@ const equal = (field: string, value: string) => ({
     value: { stringValue: value },
   },
 });
+
+/** Single-document read. Returns null when the doc is missing or the net blips. */
+async function fetchDoc(collection: string, id: string): Promise<Record<string, unknown> | null> {
+  const url = `${base}/${collection}/${encodeURIComponent(id)}${apiKey ? `?key=${apiKey}` : ""}`;
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const doc = (await res.json()) as { name: string; fields?: Record<string, FsValue> };
+    return { id: doc.name.split("/").pop(), ...decodeFields(doc.fields ?? {}) };
+  } catch (error) {
+    console.error("Firestore doc unreachable", (error as Error)?.message);
+    return null;
+  }
+}
+
+function cleanText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim().slice(0, max);
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
+export const getHomepageSettings = unstable_cache(
+  async (): Promise<HomepageSettings> => {
+    const doc = await fetchDoc("settings", "homepage");
+    if (!doc) return {};
+    const images = Array.isArray(doc.heroImages)
+      ? (doc.heroImages as unknown[])
+          .filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim()))
+          .slice(0, 8)
+      : [];
+    return {
+      headline: cleanText(doc.headline, 160),
+      subcopy: cleanText(doc.subcopy, 400),
+      heroCaption: cleanText(doc.heroCaption, 80),
+      heroImages: images,
+    };
+  },
+  ["homepage-settings"],
+  { revalidate: DATA_TTL, tags: ["homepage"] }
+);
 
 async function queryProductBySlug(slug: string): Promise<Product | null> {
   // The status filter must be part of the query itself: security rules evaluate
