@@ -88,7 +88,9 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setItems(read());
+    // Merge rather than overwrite: a fast "Add" can land before hydration
+    // finishes, and that click must not be thrown away.
+    setItems((prev) => (prev.length > 0 ? prev : read()));
     setReady(true);
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) setItems(read());

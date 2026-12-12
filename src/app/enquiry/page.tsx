@@ -89,7 +89,8 @@ export default function EnquiryPage() {
             unit: p.unit || "piece",
             qty: it.qty,
             note: it.note || "",
-            variants: it.variants,
+            // Firestore rejects undefined, so the key only exists when picked.
+            ...(it.variants && Object.keys(it.variants).length > 0 ? { variants: it.variants } : {}),
           },
         ];
       }),
