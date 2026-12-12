@@ -12,7 +12,6 @@ import { ProductDetailCard } from "@/components/product-detail-card";
 import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
 import { SupplierMarquee } from "@/components/supplier-marquee";
 import { HeroRotator, type HeroSlide } from "@/components/hero-rotator";
-import { PromoBand } from "@/components/promo-band";
 import { CategoryShelf } from "@/components/category-shelf";
 
 export const revalidate = 120;
@@ -157,27 +156,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <PromoBand />
-
-      <CategoryShelf categories={categories} counts={categoryCounts} />
-
-      {/* ---------- supplier band ---------- */}
-      {companies.length > 0 && (
-        <section id="suppliers" className="bg-ink text-white">
-          <div className="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-x-8 lg:min-h-[122px]">
-            <p className="shrink-0 font-sans text-[11px] font-medium uppercase tracking-[0.3em] text-white/50">
-              Suppliers on SOREX
-            </p>
-            <SupplierMarquee companies={companies} />
-            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-control border border-white/20 px-3 py-1 text-xs text-white/70 sm:self-auto">
-              <ShieldCheck className="h-3.5 w-3.5" /> Checked
-            </span>
-          </div>
-        </section>
-      )}
-
       {/* ---------- catalogue ---------- */}
-      <section id="products" className="mx-auto max-w-[1240px] px-4 pt-14 lg:pt-[72px]">
+      <section id="products" className="mx-auto max-w-[1240px] px-4 pt-12 lg:pt-16">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="section-title">The catalogue</h2>
@@ -220,6 +200,23 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      <CategoryShelf categories={categories} counts={categoryCounts} />
+
+      {/* ---------- supplier band ---------- */}
+      {companies.length > 0 && (
+        <section id="suppliers" className="mx-auto mt-14 max-w-[1240px] px-4 lg:mt-16">
+          <div className="flex flex-col gap-4 rounded-tile bg-ink px-5 py-7 text-white sm:flex-row sm:items-center sm:justify-between sm:gap-x-8 sm:px-8 lg:min-h-[104px]">
+            <p className="shrink-0 font-sans text-[11px] font-medium uppercase tracking-[0.3em] text-white/50">
+              Suppliers on SOREX
+            </p>
+            <SupplierMarquee companies={companies} />
+            <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-control border border-white/20 px-3 py-1 text-xs text-white/70 sm:self-auto">
+              <ShieldCheck className="h-3.5 w-3.5" /> Checked
+            </span>
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto mt-14 max-w-[1240px] px-4">
         <div className="h-px w-full bg-line" aria-hidden />
