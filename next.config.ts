@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Dev is served through a Cloudflare quick tunnel; Next blocks cross-origin
+  // dev asset requests unless the tunnel host is named here.
+  allowedDevOrigins: ["*.trycloudflare.com"],
   images: {
     // Staff paste photo URLs from any host (supplier sites, Google Photos,
     // random CDNs). The optimiser rejects unknown hosts at render time, so
