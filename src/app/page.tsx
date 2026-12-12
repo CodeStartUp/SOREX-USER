@@ -12,6 +12,8 @@ import { ProductDetailCard } from "@/components/product-detail-card";
 import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
 import { SupplierMarquee } from "@/components/supplier-marquee";
 import { HeroRotator, type HeroSlide } from "@/components/hero-rotator";
+import { PromoBand } from "@/components/promo-band";
+import { CategoryShelf } from "@/components/category-shelf";
 
 export const revalidate = 120;
 
@@ -91,6 +93,11 @@ export default async function HomePage() {
 
   const detailProducts = catalogue.slice(0, 12);
 
+  const categoryCounts = new Map<string, number>();
+  for (const product of catalogue) {
+    categoryCounts.set(product.categoryId, (categoryCounts.get(product.categoryId) ?? 0) + 1);
+  }
+
   const stats = [
     { label: "Verified suppliers", value: String(companies.length).padStart(2, "0") },
     { label: "Product groups", value: String(categories.length).padStart(2, "0") },
@@ -150,6 +157,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <PromoBand />
+
+      <CategoryShelf categories={categories} counts={categoryCounts} />
+
       {/* ---------- supplier band ---------- */}
       {companies.length > 0 && (
         <section id="suppliers" className="bg-ink text-white">
@@ -181,10 +192,10 @@ export default async function HomePage() {
             )}
           </div>
           <Link
-            href="/categories"
+            href="/products"
             className="inline-flex h-10 items-center gap-1.5 rounded-control border border-line-strong px-4 text-sm font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-white"
           >
-            All categories <ArrowRight className="h-3.5 w-3.5" />
+            All products <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
@@ -213,6 +224,29 @@ export default async function HomePage() {
       <div className="mx-auto mt-14 max-w-[1240px] px-4">
         <div className="h-px w-full bg-line" aria-hidden />
       </div>
+
+      {/* ---------- mid-page call ---------- */}
+      <section className="mx-auto max-w-[1240px] px-4 pt-12 lg:pt-16">
+        <div className="flex flex-col gap-5 rounded-tile border border-line bg-surface-muted px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-10">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-faint">
+              Missing a line?
+            </p>
+            <h2 className="mt-2 text-xl font-bold leading-[27px] text-ink sm:text-2xl sm:leading-[32px]">
+              Describe the part and we route it to the right supplier.
+            </h2>
+            <p className="mt-1.5 max-w-[560px] text-sm leading-[22px] text-muted">
+              Brand, size, drawing number or a photo — one enquiry covers it.
+            </p>
+          </div>
+          <Link
+            href="/enquiry"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-6 text-base font-medium text-white transition hover:bg-accent-dark"
+          >
+            Start an enquiry <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
 
       <RecommendedForYou
         catalogue={catalogue.map((p) => ({
