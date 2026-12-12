@@ -20,12 +20,16 @@ export type Category = {
   status?: string;
 };
 
+/** One top-of-page advertisement slide: image plus optional destination. */
+export type HomepageAd = { src: string; href?: string; alt?: string };
+
 /** Staff-editable homepage copy and hero media, stored at settings/homepage. */
 export type HomepageSettings = {
   headline?: string;
   subcopy?: string;
   heroImages?: string[];
   heroCaption?: string;
+  ads?: HomepageAd[];
 };
 
 export type ProductSpec = { label: string; value: string; options?: string[] };

@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import type { Category, Company, HomepageSettings, Product } from "./types";
+import type { Category, Company, HomepageAd, HomepageSettings, Product } from "./types";
 
 const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-sorex";
 const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "";
@@ -113,11 +113,28 @@ export const getHomepageSettings = unstable_cache(
           .filter((u): u is string => typeof u === "string" && /^https?:\/\//i.test(u.trim()))
           .slice(0, 8)
       : [];
+    const ads: HomepageAd[] = Array.isArray(doc.ads)
+      ? (doc.ads as unknown[])
+          .map((entry): HomepageAd | null => {
+            const row = (entry ?? {}) as Record<string, unknown>;
+            const src = typeof row.src === "string" ? row.src.trim() : "";
+            if (!/^https?:\/\//i.test(src)) return null;
+            const href = typeof row.href === "string" ? row.href.trim() : "";
+            const alt = typeof row.alt === "string" ? row.alt.trim() : "";
+            return {
+              src,
+              href: /^(\/|https?:\/\/)/i.test(href) ? href : undefined,
+              alt: alt || undefined,
+            };
+          })
+          .filter((ad): ad is HomepageAd => ad !== null)          .slice(0, 8)
+      : [];
     return {
       headline: cleanText(doc.headline, 160),
       subcopy: cleanText(doc.subcopy, 400),
       heroCaption: cleanText(doc.heroCaption, 80),
       heroImages: images,
+      ads,
     };
   },
   ["homepage-settings"],

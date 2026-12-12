@@ -12,6 +12,7 @@ import { ProductDetailCard } from "@/components/product-detail-card";
 import { RecommendedForYou, RecentlyViewedRail } from "@/components/interest-rail";
 import { SupplierMarquee } from "@/components/supplier-marquee";
 import { HeroRotator, type HeroSlide } from "@/components/hero-rotator";
+import { AdBanner } from "@/components/ad-banner";
 import { CategoryShelf } from "@/components/category-shelf";
 
 export const revalidate = 120;
@@ -106,15 +107,18 @@ export default async function HomePage() {
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeLd) }} />
+
+      <AdBanner ads={homepage.ads ?? []} />
+
       {/* ---------- hero ---------- */}
       <section className="relative overflow-hidden bg-surface-muted">
-        <div className="mx-auto max-w-[1240px] px-4 pb-14 pt-10 sm:pb-20 lg:pb-[116px] lg:pt-[103px]">
+        <div className="mx-auto max-w-[1240px] px-4 pb-9 pt-7 sm:pb-12 lg:pb-14 lg:pt-10">
           <Star className="pointer-events-none absolute right-[-24px] top-8 h-24 w-24 text-ink sm:right-6 lg:hidden" />
           <Star className="pointer-events-none absolute right-24 top-40 hidden h-9 w-9 text-ink/80 lg:block lg:right-[634px] lg:top-[297px] lg:h-14 lg:w-14" />
 
-          <div className="lg:grid lg:grid-cols-[minmax(0,577px)_minmax(0,1fr)] lg:items-stretch lg:gap-16">
+          <div className="lg:grid lg:grid-cols-[minmax(0,577px)_minmax(0,1fr)] lg:items-stretch lg:gap-14">
             <div>
-              <h1 className="max-w-[577px] font-display text-[34px] uppercase leading-[1.0] tracking-[-0.01em] text-ink sm:text-[52px] sm:leading-[1.02] lg:text-[64px] lg:leading-[64px]">
+              <h1 className="max-w-[577px] font-display text-[30px] uppercase leading-[1.02] tracking-[-0.01em] text-ink sm:text-[42px] sm:leading-[1.02] lg:text-[50px] lg:leading-[52px]">
                 {headlineLines.map((line, i) => (
                   <span key={`${line}-${i}`}>
                     {line}
@@ -123,26 +127,26 @@ export default async function HomePage() {
                 ))}
               </h1>
 
-              <p className="mt-4 max-w-[545px] text-base leading-[22px] text-muted sm:mt-6">{subcopy}</p>
+              <p className="mt-3 max-w-[545px] text-sm leading-[21px] text-muted sm:mt-4 sm:text-[15px] sm:leading-[22px]">{subcopy}</p>
 
               <Link
                 href="/products"
-                className="mt-6 inline-flex h-[52px] w-full items-center justify-center rounded-control bg-accent px-[54px] text-base font-medium text-white transition hover:bg-accent-dark sm:mt-8 sm:w-auto"
+                className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-control bg-accent px-10 text-[15px] font-medium text-white transition hover:bg-accent-dark sm:mt-6 sm:w-auto"
               >
                 Browse products
               </Link>
 
-              <div className="mt-8 grid grid-cols-3 gap-3 sm:mt-10 sm:flex sm:max-w-[596px] sm:items-start sm:gap-8">
+              <div className="mt-6 grid grid-cols-3 gap-3 sm:mt-7 sm:flex sm:max-w-[596px] sm:items-start sm:gap-8">
                 {stats.map((stat, i) => (
                   <div
                     key={stat.label}
                     className={`flex min-w-0 ${i > 0 ? "border-l border-line pl-3 sm:pl-8" : ""}`}
                   >
                     <div className="min-w-0">
-                      <p className="font-sans text-[26px] font-bold leading-[34px] tracking-tight text-ink tabular-nums sm:text-[40px] sm:leading-[54px]">
+                      <p className="font-sans text-[20px] font-bold leading-[27px] tracking-tight text-ink tabular-nums sm:text-[30px] sm:leading-[38px]">
                         {stat.value}
                       </p>
-                      <p className="text-[12px] leading-[17px] text-muted sm:max-w-[140px] sm:text-base sm:leading-[22px]">
+                      <p className="text-[11px] leading-[16px] text-muted sm:max-w-[140px] sm:text-sm sm:leading-5">
                         {stat.label}
                       </p>
                     </div>
