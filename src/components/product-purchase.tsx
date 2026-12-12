@@ -11,17 +11,34 @@ import { AddToEnquiry } from "./add-to-enquiry";
  * choice into the enquiry line so a supplier knows which spec to quote.
  */
 export function ProductPurchase({ product }: { product: Product }) {
-  const groups = useMemo(
-    () =>
-      (product.variantGroups ?? [])
-        .filter((g) => g && String(g.name || "").trim() && Array.isArray(g.options))
-        .map((g) => ({
-          name: String(g.name).trim(),
-          options: g.options.map((o) => String(o).trim()).filter(Boolean),
-        }))
-        .filter((g) => g.options.length > 0),
-    [product.variantGroups]
-  );
+  const groups = useMemo(() => {
+    const seen = new Set<string>();
+    const out: { name: string; options: string[] }[] = [];
+
+    for (const group of product.variantGroups ?? []) {
+      const name = String(group?.name ?? "").trim();
+      const options = Array.isArray(group?.options)
+        ? group.options.map((o) => String(o).trim()).filter(Boolean)
+        : [];
+      if (!name || options.length === 0 || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      out.push({ name, options });
+    }
+
+    // Specification rows with comma-separated values are pickable too, so the
+    // buyer can choose a size straight from the spec table and send it.
+    for (const spec of product.specs ?? []) {
+      const name = String(spec?.label ?? "").trim();
+      const options = Array.isArray(spec?.options)
+        ? spec.options.map((o) => String(o).trim()).filter(Boolean)
+        : [];
+      if (!name || options.length < 2 || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      out.push({ name, options });
+    }
+
+    return out;
+  }, [product.variantGroups, product.specs]);
 
   const [selected, setSelected] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {};

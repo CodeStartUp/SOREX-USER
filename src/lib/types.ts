@@ -20,7 +20,7 @@ export type Category = {
   status?: string;
 };
 
-export type ProductSpec = { label: string; value: string };
+export type ProductSpec = { label: string; value: string; options?: string[] };
 
 /** A selectable option group such as "Size" or "Colour". */
 export type VariantGroup = { name: string; options: string[] };
